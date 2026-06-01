@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  recipes      Recipe[]
+  menus        Menu[]
+  menuConfigs  MenuConfig[]
+  pantryItems  PantryItem[]
+}
+
+model Ingredient {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  category    String
+  defaultUnit String
+  createdAt   DateTime @default(now())
+  recipeItems RecipeIngredient[]
+  pantryItems PantryItem[]
+}
+
+model Recipe {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  dishType    DishType
+  cuisine     String?
+  difficulty  Difficulty
+  durationMin Int
+  description String?
+  coverImage  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredients RecipeIngredient[]
+  steps       RecipeStep[]
+  menuItems   MenuItem[]
+
+  @@index([userId, dishType])
+  @@index([userId, name])
+}
+
+model RecipeIngredient {
+  id           String     @id @default(cuid())
+  recipeId     String
+  ingredientId String
+  quantity     Decimal    @db.Decimal(10, 2)
+  unit         String
+  note         String?
+  order        Int        @default(0)
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+
+  @@index([recipeId])
+  @@index([ingredientId])
+}
+
+model RecipeStep {
+  id          String @id @default(cuid())
+  recipeId    String
+  order       Int
+  description String
+  recipe      Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId, order])
+}
+
+model MenuConfig {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  rules     Json
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  menus     Menu[]
+
+  @@index([userId])
+}
+
+model Menu {
+  id        String     @id @default(cuid())
+  userId    String
+  name      String
+  startDate DateTime   @db.Date
+  endDate   DateTime   @db.Date
+  configId  String?
+  status    MenuStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  config    MenuConfig? @relation(fields: [configId], references: [id], onDelete: SetNull)
+  items     MenuItem[]
+
+  @@index([userId, status])
+  @@index([userId, startDate])
+}
+
+model MenuItem {
+  id       String   @id @default(cuid())
+  menuId   String
+  date     DateTime @db.Date
+  dishType DishType
+  position Int
+  recipeId String
+  menu     Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  recipe   Recipe   @relation(fields: [recipeId], references: [id])
+
+  @@index([menuId, date])
+  @@index([recipeId])
+}
+
+model PantryItem {
+  id           String     @id @default(cuid())
+  userId       String
+  ingredientId String
+  createdAt    DateTime   @default(now())
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, ingredientId])
+  @@index([userId])
+}
+
+enum DishType {
+  MEAT
+  SMALL_MEAT
+  VEG
+  SOUP
+  COLD
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum MenuStatus {
+  ACTIVE
+  ARCHIVED
+}
