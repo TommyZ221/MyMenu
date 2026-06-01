@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import RecipesPage from './pages/RecipesPage';
 import RecipeFormPage from './pages/RecipeFormPage';
+import RecipeDetailPage from './pages/RecipeDetailPage';
 
 function Home() {
   const { user, logout } = useAuthStore();
@@ -62,7 +63,7 @@ function App() {
       <Route path="/recipes" element={<ProtectedRoute><RecipesPage /></ProtectedRoute>} />
       <Route path="/recipes/new" element={<ProtectedRoute><RecipeFormPage /></ProtectedRoute>} />
       <Route path="/recipes/:id/edit" element={<ProtectedRoute><RecipeFormPage /></ProtectedRoute>} />
-      <Route path="/recipes/:id" element={<ProtectedRoute><Placeholder title="菜谱详情" /></ProtectedRoute>} />
+      <Route path="/recipes/:id" element={<ProtectedRoute><RecipeDetailPage /></ProtectedRoute>} />
       <Route path="/menus" element={<ProtectedRoute><Placeholder title="菜单" /></ProtectedRoute>} />
       <Route path="*" element={<div className="p-8">页面不存在</div>} />
     </Routes>
