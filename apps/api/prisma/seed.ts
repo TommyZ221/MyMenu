@@ -41,6 +41,7 @@ const INGREDIENTS = [
   { name: '蚝油', category: '调料', defaultUnit: 'ml' },
   { name: '花椒', category: '调料', defaultUnit: 'g' },
   { name: '干辣椒', category: '调料', defaultUnit: '个' },
+  { name: '花生', category: '其他', defaultUnit: 'g' },
 ];
 
 const PANTRY_DEFAULT = ['盐', '糖', '料酒', '生抽', '老抽'];
