@@ -1,0 +1,12 @@
+# Copy this file to docker-compose.override.yml and fill in your real secrets.
+# docker-compose.override.yml should be in .gitignore so secrets never get committed.
+services:
+  api:
+    environment:
+      DATABASE_URL: postgresql://mymenu_user:CHANGE_ME@postgres:5432/mymenu?schema=public
+      JWT_SECRET: CHANGE_ME_TO_A_LONG_RANDOM_STRING_AT_LEAST_32_CHARS
+  postgres:
+    environment:
+      POSTGRES_USER: mymenu_user
+      POSTGRES_PASSWORD: CHANGE_ME
+      POSTGRES_DB: mymenu
