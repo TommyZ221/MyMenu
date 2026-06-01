@@ -9,6 +9,8 @@ import RecipeFormPage from './pages/RecipeFormPage';
 import RecipeDetailPage from './pages/RecipeDetailPage';
 import MenuConfigsPage from './pages/MenuConfigsPage';
 import GenerateMenuPage from './pages/GenerateMenuPage';
+import MenusPage from './pages/MenusPage';
+import MenuDetailPage from './pages/MenuDetailPage';
 
 function Home() {
   const { user, logout } = useAuthStore();
@@ -37,22 +39,10 @@ function Home() {
             <p className="text-sm text-gray-600 mt-1">管理多套预设</p>
           </Link>
           <Link to="/menus" className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition">
-            <h2 className="text-lg font-semibold text-primary-800">生成菜单</h2>
-            <p className="text-sm text-gray-600 mt-1">按配置自动生成</p>
+            <h2 className="text-lg font-semibold text-primary-800">菜单</h2>
+            <p className="text-sm text-gray-600 mt-1">生成周菜单 + 采购清单</p>
           </Link>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <div className="min-h-screen bg-primary-50 p-8">
-      <div className="max-w-2xl mx-auto">
-        <Link to="/" className="text-sm text-primary-600 hover:underline">← 返回首页</Link>
-        <h1 className="text-2xl font-bold text-primary-800 mt-4">{title}</h1>
-        <p className="text-gray-600 mt-2">该模块将在后续任务中实现</p>
       </div>
     </div>
   );
@@ -71,9 +61,9 @@ function App() {
       <Route path="/recipes/:id/edit" element={<ProtectedRoute><RecipeFormPage /></ProtectedRoute>} />
       <Route path="/recipes/:id" element={<ProtectedRoute><RecipeDetailPage /></ProtectedRoute>} />
       <Route path="/menu-configs" element={<ProtectedRoute><MenuConfigsPage /></ProtectedRoute>} />
-      <Route path="/menus" element={<ProtectedRoute><Placeholder title="菜单" /></ProtectedRoute>} />
+      <Route path="/menus" element={<ProtectedRoute><MenusPage /></ProtectedRoute>} />
       <Route path="/menus/new" element={<ProtectedRoute><GenerateMenuPage /></ProtectedRoute>} />
-      <Route path="/menus/:id" element={<ProtectedRoute><Placeholder title="菜单详情" /></ProtectedRoute>} />
+      <Route path="/menus/:id" element={<ProtectedRoute><MenuDetailPage /></ProtectedRoute>} />
       <Route path="*" element={<div className="p-8">页面不存在</div>} />
     </Routes>
   );
