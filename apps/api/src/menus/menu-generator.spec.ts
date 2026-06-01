@@ -123,7 +123,7 @@ describe('generateMenu', () => {
       const result = generateMenu({
         recipes,
         rules: [{ type: DishType.MEAT }],
-        random: () => 0.1,
+        random: () => 0.5,
       });
       expect(result.days[0].items[0].recipeId).toBe('never');
     });
