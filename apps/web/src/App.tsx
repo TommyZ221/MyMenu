@@ -4,6 +4,7 @@ import { useAuthStore } from './stores/auth.store';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import RecipesPage from './pages/RecipesPage';
 
 function Home() {
   const { user, logout } = useAuthStore();
@@ -43,7 +44,7 @@ function Placeholder({ title }: { title: string }) {
       <div className="max-w-2xl mx-auto">
         <Link to="/" className="text-sm text-primary-600 hover:underline">← 返回首页</Link>
         <h1 className="text-2xl font-bold text-primary-800 mt-4">{title}</h1>
-        <p className="text-gray-600 mt-2">该模块将在后续 P1/P2 任务中实现</p>
+        <p className="text-gray-600 mt-2">该模块将在后续任务中实现</p>
       </div>
     </div>
   );
@@ -56,18 +57,11 @@ function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route
-        path="/"
-        element={<ProtectedRoute><Home /></ProtectedRoute>}
-      />
-      <Route
-        path="/recipes"
-        element={<ProtectedRoute><Placeholder title="菜谱库" /></ProtectedRoute>}
-      />
-      <Route
-        path="/menus"
-        element={<ProtectedRoute><Placeholder title="菜单" /></ProtectedRoute>}
-      />
+      <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+      <Route path="/recipes" element={<ProtectedRoute><RecipesPage /></ProtectedRoute>} />
+      <Route path="/recipes/new" element={<ProtectedRoute><Placeholder title="新建菜谱" /></ProtectedRoute>} />
+      <Route path="/recipes/:id" element={<ProtectedRoute><Placeholder title="菜谱详情" /></ProtectedRoute>} />
+      <Route path="/menus" element={<ProtectedRoute><Placeholder title="菜单" /></ProtectedRoute>} />
       <Route path="*" element={<div className="p-8">页面不存在</div>} />
     </Routes>
   );
