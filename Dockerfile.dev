@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1.6
+
+FROM node:20-alpine AS base
+RUN apk add --no-cache python3 make g++ openssl
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-workspace.yaml .npmrc ./
+COPY packages/shared-types/package.json ./packages/shared-types/
+COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
+RUN pnpm install --frozen-lockfile
+
+FROM base AS dev-api
+WORKDIR /app
+ENV NODE_ENV=development
+EXPOSE 3000
+CMD ["pnpm", "--filter", "@mymenu/api", "start:dev"]
+
+FROM base AS dev-web
+WORKDIR /app
+ENV NODE_ENV=development
+EXPOSE 5173
+CMD ["pnpm", "--filter", "@mymenu/web", "dev"]
