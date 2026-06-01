@@ -1,0 +1,15 @@
+node_modules/
+.pnpm-store/
+dist/
+build/
+.env
+.env.local
+!.env.example
+!.env.dev
+*.log
+.vscode/
+.idea/
+.DS_Store
+postgres-data/
+coverage/
+apps/api/prisma/migrations/dev.db*
