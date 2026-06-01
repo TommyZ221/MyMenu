@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module';
 import { IngredientsModule } from './ingredients/ingredients.module';
 import { RecipesModule } from './recipes/recipes.module';
 import { MenuConfigsModule } from './menu-configs/menu-configs.module';
+import { MenusModule } from './menus/menus.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { MenuConfigsModule } from './menu-configs/menu-configs.module';
     IngredientsModule,
     RecipesModule,
     MenuConfigsModule,
+    MenusModule,
   ],
 })
 export class AppModule {}
