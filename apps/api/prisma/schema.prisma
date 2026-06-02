@@ -106,10 +106,11 @@ model Menu {
 }
 
 model MenuItem {
-  id       String   @id @default(cuid())
+  id       String    @id @default(cuid())
   menuId   String
-  date     DateTime @db.Date
+  date     DateTime  @db.Date
   dishType DishType
+  mealType MealType?
   position Int
   recipeId String
   menu     Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
@@ -137,6 +138,12 @@ enum DishType {
   VEG
   SOUP
   COLD
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
 }
 
 enum Difficulty {
