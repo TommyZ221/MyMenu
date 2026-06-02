@@ -280,22 +280,31 @@ async function main() {
   console.log(`Seeded ${RECIPES.length} recipes`);
 
   await prisma.menuConfig.upsert({
-    where: { id: 'seed-config-1day' },
-    update: {},
+    where: { id: 'seed-config-meal' },
+    update: {
+      name: '中饭 2 菜 + 晚饭 2 菜',
+      rules: [
+        { type: 'MEAT', mealType: 'LUNCH' },
+        { type: 'VEG', mealType: 'LUNCH' },
+        { type: 'SMALL_MEAT', mealType: 'DINNER' },
+        { type: 'SOUP', mealType: 'DINNER' },
+      ],
+      isDefault: true,
+    },
     create: {
-      id: 'seed-config-1day',
+      id: 'seed-config-meal',
       userId: user.id,
-      name: '一日四菜 1 荤 1 小荤 1 素 1 汤',
+      name: '中饭 2 菜 + 晚饭 2 菜',
       isDefault: true,
       rules: [
-        { type: 'MEAT' },
-        { type: 'SMALL_MEAT' },
-        { type: 'VEG' },
-        { type: 'SOUP' },
+        { type: 'MEAT', mealType: 'LUNCH' },
+        { type: 'VEG', mealType: 'LUNCH' },
+        { type: 'SMALL_MEAT', mealType: 'DINNER' },
+        { type: 'SOUP', mealType: 'DINNER' },
       ],
     },
   });
-  console.log('Seeded 1 default menu config');
+  console.log('Seeded 1 default menu config (meal-type)');
 
   for (const name of PANTRY_DEFAULT) {
     const ing = ingMap.get(name);
