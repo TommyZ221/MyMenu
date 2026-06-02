@@ -1,16 +1,27 @@
+import type { ConfigRule } from './menu-config';
 import type { ID, ISODateString } from './common';
-import type { DishType, Difficulty, Recipe } from './recipe';
+import type { DishType, Recipe } from './recipe';
 
-export interface ConfigRule {
-  type: DishType; difficultyMax?: Difficulty; durationMax?: number;
-}
+export type MealType = 'BREAKFAST' | 'LUNCH' | 'DINNER';
+
+export const MEAL_TYPE_LABELS: Record<MealType, string> = {
+  BREAKFAST: '早餐',
+  LUNCH: '中饭',
+  DINNER: '晚饭',
+};
+
+export const MEAL_TYPE_ORDER: Record<MealType, number> = {
+  BREAKFAST: 1,
+  LUNCH: 2,
+  DINNER: 3,
+};
 
 export interface MenuConfig {
   id: ID; name: string; rules: ConfigRule[]; isDefault: boolean; createdAt: ISODateString;
 }
 
 export interface MenuItem {
-  id: ID; date: ISODateString; dishType: DishType; position: number; recipe: Recipe;
+  id: ID; date: ISODateString; mealType: MealType | null; dishType: DishType; position: number; recipe: Recipe;
 }
 
 export interface Menu {
@@ -27,4 +38,11 @@ export interface ShoppingListItem {
 export interface ShoppingList {
   menuId: ID; dateRange: string; items: ShoppingListItem[];
   summary: { totalItems: number; filteredPantryItems: number; recipeCount: number };
+}
+
+export interface GenerateMenuInput {
+  configId: ID;
+  startDate: string;
+  endDate?: string;
+  name?: string;
 }
