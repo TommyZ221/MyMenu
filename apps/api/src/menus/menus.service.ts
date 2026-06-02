@@ -46,7 +46,7 @@ export class MenusService {
     });
     if (!config) throw new NotFoundException(`Menu config ${dto.configId} not found`);
 
-    return this._generateMenuFromConfig(userId, config, {
+    return this._generateMenuFromConfig(this.prisma, userId, config, {
       startDate: dto.startDate,
       endDate: dto.endDate,
       name: dto.name,
@@ -54,6 +54,7 @@ export class MenusService {
   }
 
   private async _generateMenuFromConfig(
+    db: Prisma.TransactionClient,
     userId: string,
     config: { id: string; rules: unknown },
     opts: { startDate: string; endDate?: string; name?: string },
@@ -80,7 +81,7 @@ export class MenusService {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-    const recentMenuItems = await this.prisma.menuItem.findMany({
+    const recentMenuItems = await db.menuItem.findMany({
       where: {
         recipe: { userId },
         date: { gte: sevenDaysAgo },
@@ -96,7 +97,7 @@ export class MenusService {
       if (prev === undefined || daysAgo < prev) lastUsedMap.set(it.recipeId, daysAgo);
     }
 
-    const recipes = await this.prisma.recipe.findMany({
+    const recipes = await db.recipe.findMany({
       where: { userId },
       select: { id: true, dishType: true, difficulty: true, durationMin: true },
     });
@@ -122,7 +123,7 @@ export class MenusService {
 
     const name = opts.name || `菜单 ${opts.startDate}${dayCount > 1 ? ` ~ ${endDateStr}` : ''}`;
 
-    const menu = await this.prisma.menu.create({
+    const menu = await db.menu.create({
       data: {
         userId,
         name,
@@ -170,99 +171,13 @@ export class MenusService {
 
     return this.prisma.$transaction(async (tx) => {
       await tx.menu.delete({ where: { id: oldMenu.id } });
-      const result = await this._generateMenuFromConfigTx(tx, userId, config, {
+      const result = await this._generateMenuFromConfig(tx, userId, config, {
         startDate: startDateStr,
         endDate: endDateStr,
         name: oldMenu.name,
       });
       return result.menu;
     });
-  }
-
-  private async _generateMenuFromConfigTx(
-    tx: Prisma.TransactionClient,
-    userId: string,
-    config: { id: string; rules: unknown },
-    opts: { startDate: string; endDate?: string; name?: string },
-  ) {
-    const startDate = new Date(opts.startDate);
-    startDate.setUTCHours(0, 0, 0, 0);
-
-    const endDateStr = opts.endDate ?? opts.startDate;
-    const endDate = new Date(endDateStr);
-    endDate.setUTCHours(0, 0, 0, 0);
-    const dayCount = Math.floor((endDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000)) + 1;
-
-    const rules = config.rules as { type: string; mealType?: string | null; difficultyMax?: string; durationMax?: number }[];
-    if (!Array.isArray(rules) || rules.length === 0) {
-      throw new BadRequestException('Menu config has no rules');
-    }
-
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const recentMenuItems = await tx.menuItem.findMany({
-      where: { recipe: { userId }, date: { gte: sevenDaysAgo } },
-      select: { recipeId: true, date: true },
-    });
-
-    const lastUsedMap = new Map<string, number>();
-    const now = Date.now();
-    for (const it of recentMenuItems) {
-      const daysAgo = Math.floor((now - it.date.getTime()) / (24 * 60 * 60 * 1000));
-      const prev = lastUsedMap.get(it.recipeId);
-      if (prev === undefined || daysAgo < prev) lastUsedMap.set(it.recipeId, daysAgo);
-    }
-
-    const recipes = await tx.recipe.findMany({
-      where: { userId },
-      select: { id: true, dishType: true, difficulty: true, durationMin: true },
-    });
-
-    if (recipes.length === 0) {
-      throw new BadRequestException('No recipes found. Please create some recipes first.');
-    }
-
-    const generatorRecipes = recipes.map(r => ({
-      id: r.id,
-      dishType: r.dishType,
-      difficulty: r.difficulty,
-      durationMin: r.durationMin,
-      lastUsedDaysAgo: lastUsedMap.has(r.id) ? lastUsedMap.get(r.id)! : null,
-    }));
-
-    const { days } = generateMenu({
-      recipes: generatorRecipes,
-      rules: rules as any,
-      startDate: opts.startDate,
-      endDate: endDateStr,
-    });
-
-    const name = opts.name || `菜单 ${opts.startDate}${dayCount > 1 ? ` ~ ${endDateStr}` : ''}`;
-
-    const menu = await tx.menu.create({
-      data: {
-        userId,
-        name,
-        startDate,
-        endDate,
-        configId: config.id,
-        status: MenuStatus.ACTIVE,
-        items: {
-          create: days.flatMap(day =>
-            day.items.map((item, idx) => ({
-              date: new Date(`${day.date}T00:00:00Z`),
-              mealType: (item.mealType ?? null) as any,
-              dishType: item.dishType,
-              position: idx,
-              recipeId: item.recipeId,
-            })),
-          ),
-        },
-      },
-      include: { items: true },
-    });
-
-    return { menu };
   }
 
   async getShoppingList(userId: string, menuId: string) {
