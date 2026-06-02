@@ -34,7 +34,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new ApiClientError(errorBody);
   }
   if (res.status === 204) return undefined as T;
-  return res.json();
+  // 防御：200 + 空 body (NestJS DELETE 默认行为) 也视为成功
+  if (res.headers.get('content-length') === '0') return undefined as T;
+  const text = await res.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text);
 }
 
 export const api = {

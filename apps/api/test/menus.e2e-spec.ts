@@ -192,7 +192,7 @@ describe('Menus (e2e)', () => {
   });
 
   describe('DELETE /api/menus/:id', () => {
-    it('deletes the menu', async () => {
+    it('deletes the menu and returns 204', async () => {
       const gen = await request(app.getHttpServer())
         .post('/api/menus/generate')
         .set(authHeader())
@@ -201,7 +201,7 @@ describe('Menus (e2e)', () => {
       await request(app.getHttpServer())
         .delete(`/api/menus/${gen.body.menu.id}`)
         .set(authHeader())
-        .expect(200);
+        .expect(204);
       await request(app.getHttpServer())
         .get(`/api/menus/${gen.body.menu.id}`)
         .set(authHeader())
