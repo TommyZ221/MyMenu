@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { MenuConfigsService } from './menu-configs.service';
 import { CreateMenuConfigDto } from './dto/create-menu-config.dto';
 import { UpdateMenuConfigDto } from './dto/update-menu-config.dto';
@@ -31,6 +31,7 @@ export class MenuConfigsController {
   }
 
   @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   remove(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.service.remove(user.id, id);
   }
