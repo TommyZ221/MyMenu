@@ -160,9 +160,16 @@ export class MenusService {
     }
 
     const shopping = buildShoppingList(recipes, pantrySet);
+    const dayMs = 24 * 60 * 60 * 1000;
+    const startStr = menu.startDate.toISOString().slice(0, 10);
+    const endStr = menu.endDate.toISOString().slice(0, 10);
+    const dayCount = Math.floor((menu.endDate.getTime() - menu.startDate.getTime()) / dayMs) + 1;
+
     return {
       menuId: menu.id,
-      dateRange: menu.startDate.toISOString().slice(0, 10),
+      dateRange: dayCount === 1 ? startStr : `${startStr} ~ ${endStr}`,
+      dayCount,
+      mealCount: menu.items.length,
       items: shopping.items,
       summary: {
         totalItems: shopping.totalItems,
