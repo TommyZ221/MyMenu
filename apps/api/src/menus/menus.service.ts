@@ -88,10 +88,14 @@ export class MenusService {
       lastUsedDaysAgo: lastUsedMap.has(r.id) ? lastUsedMap.get(r.id)! : null,
     }));
 
-    const { days, warnings } = generateMenu({ recipes: generatorRecipes, rules: rules as any });
+    const startDateStr = dto.startDate;
+    const { days, warnings } = generateMenu({
+      recipes: generatorRecipes,
+      rules: rules as any,
+      startDate: startDateStr,
+    });
 
     const endDate = new Date(startDate);
-    endDate.setUTCDate(endDate.getUTCDate() + rules.length - 1);
 
     const name = dto.name || `菜单 ${dto.startDate}`;
 
@@ -104,9 +108,9 @@ export class MenusService {
         configId: config.id,
         status: MenuStatus.ACTIVE,
         items: {
-          create: days.flatMap((day, dayIdx) =>
+          create: days.flatMap((day) =>
             day.items.map((item, idx) => ({
-              date: new Date(startDate.getTime() + dayIdx * 24 * 60 * 60 * 1000),
+              date: new Date(startDate.getTime()),
               dishType: item.dishType,
               position: idx,
               recipeId: item.recipeId,
@@ -146,8 +150,13 @@ export class MenusService {
     const shopping = buildShoppingList(recipes, pantrySet);
     return {
       menuId: menu.id,
-      dateRange: `${menu.startDate.toISOString().slice(0, 10)} ~ ${menu.endDate.toISOString().slice(0, 10)}`,
-      ...shopping,
+      dateRange: menu.startDate.toISOString().slice(0, 10),
+      items: shopping.items,
+      summary: {
+        totalItems: shopping.totalItems,
+        filteredPantryItems: shopping.filteredPantryCount,
+        recipeCount: shopping.recipeCount,
+      },
     };
   }
 
