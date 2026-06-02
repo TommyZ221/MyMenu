@@ -17,6 +17,7 @@ export const menusApi = {
   shoppingList: (id: string) => api.get<ShoppingList>(`/menus/${id}/shopping-list`),
   generate: (input: GenerateMenuInput) => api.post<{ menu: Menu; warnings: string[] }>('/menus/generate', input),
   remove: (id: string) => api.delete<void>(`/menus/${id}`),
+  regenerate: (id: string) => api.post<Menu>(`/menus/${id}/regenerate`),
   regenerateItem: (menuId: string, itemId: string) =>
     api.patch<{ id: string; recipeId: string }>(`/menus/${menuId}/items/${itemId}`),
 };
