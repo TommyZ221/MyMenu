@@ -3,7 +3,7 @@ import { Prisma, DishType, MenuStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { GenerateMenuDto } from './dto/generate-menu.dto';
 import { UpdateMenuDto } from './dto/update-menu.dto';
-import { generateMenu, GeneratorRecipe } from './menu-generator';
+import { generateMenu } from './menu-generator';
 import { buildShoppingList, ShoppingRecipe } from './shopping-list-builder';
 
 @Injectable()
@@ -41,21 +41,26 @@ export class MenusService {
   }
 
   async generate(userId: string, dto: GenerateMenuDto) {
-    const config = await this.prisma.menuConfig.findFirst({ where: { id: dto.configId, userId } });
-    if (!config) throw new NotFoundException(`Menu config ${dto.configId} not found`);
-
-    const recipes = await this.prisma.recipe.findMany({
-      where: { userId },
-      include: { ingredients: { include: { ingredient: true } } },
+    const config = await this.prisma.menuConfig.findFirst({
+      where: { id: dto.configId, userId },
     });
-    if (recipes.length === 0) {
-      throw new BadRequestException('No recipes found. Please create some recipes first.');
-    }
+    if (!config) throw new NotFoundException(`Menu config ${dto.configId} not found`);
 
     const startDate = new Date(dto.startDate);
     startDate.setUTCHours(0, 0, 0, 0);
 
-    const rules = config.rules as { type: string; difficultyMax?: string; durationMax?: number }[];
+    const endDateStr = dto.endDate ?? dto.startDate;
+    const endDate = new Date(endDateStr);
+    endDate.setUTCHours(0, 0, 0, 0);
+    if (endDate < startDate) {
+      throw new BadRequestException('endDate must be >= startDate');
+    }
+    const dayCount = Math.floor((endDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000)) + 1;
+    if (dayCount > 14) {
+      throw new BadRequestException('Date range too long (max 14 days)');
+    }
+
+    const rules = config.rules as { type: string; mealType?: string | null; difficultyMax?: string; durationMax?: number }[];
     if (!Array.isArray(rules) || rules.length === 0) {
       throw new BadRequestException('Menu config has no rules');
     }
@@ -65,39 +70,45 @@ export class MenusService {
 
     const recentMenuItems = await this.prisma.menuItem.findMany({
       where: {
-        menu: { userId, status: MenuStatus.ACTIVE },
+        recipe: { userId },
         date: { gte: sevenDaysAgo },
       },
-      include: { recipe: true },
+      select: { recipeId: true, date: true },
     });
+
     const lastUsedMap = new Map<string, number>();
-    for (const item of recentMenuItems) {
-      const daysAgo = Math.floor((Date.now() - item.date.getTime()) / (1000 * 60 * 60 * 24));
-      const existing = lastUsedMap.get(item.recipeId);
-      if (existing === undefined || daysAgo < existing) {
-        lastUsedMap.set(item.recipeId, daysAgo);
-      }
+    const now = Date.now();
+    for (const it of recentMenuItems) {
+      const daysAgo = Math.floor((now - it.date.getTime()) / (24 * 60 * 60 * 1000));
+      const prev = lastUsedMap.get(it.recipeId);
+      if (prev === undefined || daysAgo < prev) lastUsedMap.set(it.recipeId, daysAgo);
     }
 
-    const generatorRecipes: GeneratorRecipe[] = recipes.map(r => ({
+    const recipes = await this.prisma.recipe.findMany({
+      where: { userId },
+      select: { id: true, dishType: true, difficulty: true, durationMin: true },
+    });
+
+    if (recipes.length === 0) {
+      throw new BadRequestException('No recipes found. Please create some recipes first.');
+    }
+
+    const generatorRecipes = recipes.map(r => ({
       id: r.id,
-      name: r.name,
       dishType: r.dishType,
       difficulty: r.difficulty,
       durationMin: r.durationMin,
       lastUsedDaysAgo: lastUsedMap.has(r.id) ? lastUsedMap.get(r.id)! : null,
     }));
 
-    const startDateStr = dto.startDate;
     const { days, warnings } = generateMenu({
       recipes: generatorRecipes,
       rules: rules as any,
-      startDate: startDateStr,
+      startDate: dto.startDate,
+      endDate: endDateStr,
     });
 
-    const endDate = new Date(startDate);
-
-    const name = dto.name || `菜单 ${dto.startDate}`;
+    const name = dto.name || `菜单 ${dto.startDate}${dayCount > 1 ? ` ~ ${endDateStr}` : ''}`;
 
     const menu = await this.prisma.menu.create({
       data: {
@@ -108,9 +119,10 @@ export class MenusService {
         configId: config.id,
         status: MenuStatus.ACTIVE,
         items: {
-          create: days.flatMap((day) =>
+          create: days.flatMap(day =>
             day.items.map((item, idx) => ({
-              date: new Date(startDate.getTime()),
+              date: new Date(`${day.date}T00:00:00Z`),
+              mealType: (item.mealType ?? null) as any,
               dishType: item.dishType,
               position: idx,
               recipeId: item.recipeId,

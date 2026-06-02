@@ -1,13 +1,18 @@
-import { IsDateString, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class GenerateMenuDto {
   @IsString()
-  configId: string;
+  configId!: string;
 
   @IsDateString()
-  startDate: string;
+  startDate!: string;
+
+  @IsOptional()
+  @IsDateString()
+  endDate?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(50)
   name?: string;
 }
