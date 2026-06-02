@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateMenuConfigDto } from './dto/create-menu-config.dto';
 import { UpdateMenuConfigDto } from './dto/update-menu-config.dto';
@@ -26,7 +27,12 @@ export class MenuConfigsService {
         await tx.menuConfig.updateMany({ where: { userId, isDefault: true }, data: { isDefault: false } });
       }
       return tx.menuConfig.create({
-        data: { userId, name: dto.name, rules: dto.rules, isDefault: dto.isDefault ?? false },
+        data: {
+          userId,
+          name: dto.name,
+          rules: dto.rules as unknown as Prisma.InputJsonValue,
+          isDefault: dto.isDefault ?? false,
+        },
       });
     });
   }
@@ -37,9 +43,10 @@ export class MenuConfigsService {
       if (dto.isDefault === true) {
         await tx.menuConfig.updateMany({ where: { userId, isDefault: true, NOT: { id } }, data: { isDefault: false } });
       }
+      const { rules, ...rest } = dto;
       return tx.menuConfig.update({
         where: { id },
-        data: { ...dto },
+        data: { ...rest, ...(rules !== undefined && { rules: rules as unknown as Prisma.InputJsonValue }) },
       });
     });
   }

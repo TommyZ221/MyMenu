@@ -53,7 +53,9 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      - ./apps/web:/app/apps/web
+      - ./apps/web/src:/app/apps/web/src
+      - ./apps/web/index.html:/app/apps/web/index.html
+      - ./apps/web/public:/app/apps/web/public
       - ./packages/shared-types/src:/app/packages/shared-types/src
 
 volumes:
