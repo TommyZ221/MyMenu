@@ -13,28 +13,47 @@ function makeRecipe(overrides: Partial<GeneratorRecipe> = {}): GeneratorRecipe {
   };
 }
 
-describe('generateMenu', () => {
+const START_DATE = '2026-06-02';
+
+describe('generateMenu (1 day, N dishes from N rules)', () => {
   describe('basic generation', () => {
-    it('generates one day per rule', () => {
+    it('generates 1 day with N dishes from N rules', () => {
       const input: GeneratorInput = {
         recipes: [
           makeRecipe({ id: 'a', dishType: DishType.MEAT }),
           makeRecipe({ id: 'b', dishType: DishType.VEG }),
+          makeRecipe({ id: 'c', dishType: DishType.SOUP }),
         ],
         rules: [
           { type: DishType.MEAT },
           { type: DishType.VEG },
+          { type: DishType.SOUP },
         ],
+        startDate: START_DATE,
       };
       const result = generateMenu(input);
-      expect(result.days).toHaveLength(2);
+      expect(result.days).toHaveLength(1);
+      expect(result.days[0].date).toBe(START_DATE);
+      expect(result.days[0].items).toHaveLength(3);
       expect(result.days[0].items[0].dishType).toBe(DishType.MEAT);
-      expect(result.days[1].items[0].dishType).toBe(DishType.VEG);
+      expect(result.days[0].items[1].dishType).toBe(DishType.VEG);
+      expect(result.days[0].items[2].dishType).toBe(DishType.SOUP);
     });
 
-    it('returns empty days array for empty rules', () => {
-      const result = generateMenu({ recipes: [makeRecipe()], rules: [] });
+    it('uses provided startDate', () => {
+      const input: GeneratorInput = {
+        recipes: [makeRecipe({ id: 'a' })],
+        rules: [{ type: DishType.MEAT }],
+        startDate: '2026-12-25',
+      };
+      const result = generateMenu(input);
+      expect(result.days[0].date).toBe('2026-12-25');
+    });
+
+    it('returns empty days array and warning for empty rules', () => {
+      const result = generateMenu({ recipes: [makeRecipe()], rules: [], startDate: START_DATE });
       expect(result.days).toEqual([]);
+      expect(result.warnings).toContain('没有配置任何菜');
     });
   });
 
@@ -44,7 +63,12 @@ describe('generateMenu', () => {
         makeRecipe({ id: 'meat', dishType: DishType.MEAT }),
         makeRecipe({ id: 'veg', dishType: DishType.VEG }),
       ];
-      const result = generateMenu({ recipes, rules: [{ type: DishType.MEAT }] });
+      const result = generateMenu({
+        recipes,
+        rules: [{ type: DishType.MEAT }],
+        startDate: START_DATE,
+      });
+      expect(result.days[0].items).toHaveLength(1);
       expect(result.days[0].items[0].recipeId).toBe('meat');
     });
 
@@ -56,6 +80,7 @@ describe('generateMenu', () => {
       const result = generateMenu({
         recipes,
         rules: [{ type: DishType.MEAT, difficultyMax: Difficulty.MEDIUM }],
+        startDate: START_DATE,
       });
       expect(result.days[0].items[0].recipeId).toBe('easy');
     });
@@ -68,22 +93,24 @@ describe('generateMenu', () => {
       const result = generateMenu({
         recipes,
         rules: [{ type: DishType.MEAT, durationMax: 30 }],
+        startDate: START_DATE,
       });
       expect(result.days[0].items[0].recipeId).toBe('fast');
     });
   });
 
   describe('deduplication', () => {
-    it('does not repeat a recipe within the same menu', () => {
+    it('does not repeat a recipe within the same menu (warns for second occurrence)', () => {
       const recipes = [
         makeRecipe({ id: 'only', dishType: DishType.MEAT }),
       ];
       const result = generateMenu({
         recipes,
         rules: [{ type: DishType.MEAT }, { type: DishType.MEAT }],
+        startDate: START_DATE,
       });
+      expect(result.days[0].items).toHaveLength(1);
       expect(result.days[0].items[0].recipeId).toBe('only');
-      expect(result.days[1].items).toEqual([]);
       expect(result.warnings.length).toBeGreaterThan(0);
     });
 
@@ -95,8 +122,10 @@ describe('generateMenu', () => {
       const result = generateMenu({
         recipes,
         rules: [{ type: DishType.MEAT }, { type: DishType.MEAT }],
+        startDate: START_DATE,
       });
-      const ids = result.days.map(d => d.items[0]?.recipeId);
+      const ids = result.days[0].items.map(i => i.recipeId);
+      expect(ids).toHaveLength(2);
       expect(new Set(ids).size).toBe(2);
     });
   });
@@ -110,6 +139,7 @@ describe('generateMenu', () => {
       const result = generateMenu({
         recipes,
         rules: [{ type: DishType.MEAT }],
+        startDate: START_DATE,
         random: () => 0.1,
       });
       expect(result.days[0].items[0].recipeId).toBe('old');
@@ -123,6 +153,7 @@ describe('generateMenu', () => {
       const result = generateMenu({
         recipes,
         rules: [{ type: DishType.MEAT }],
+        startDate: START_DATE,
         random: () => 0.5,
       });
       expect(result.days[0].items[0].recipeId).toBe('never');
@@ -130,7 +161,12 @@ describe('generateMenu', () => {
 
     it('handles single eligible recipe deterministically', () => {
       const recipes = [makeRecipe({ id: 'only', dishType: DishType.MEAT, lastUsedDaysAgo: 0 })];
-      const result = generateMenu({ recipes, rules: [{ type: DishType.MEAT }], random: () => 0.5 });
+      const result = generateMenu({
+        recipes,
+        rules: [{ type: DishType.MEAT }],
+        startDate: START_DATE,
+        random: () => 0.5,
+      });
       expect(result.days[0].items[0].recipeId).toBe('only');
     });
   });
@@ -140,6 +176,7 @@ describe('generateMenu', () => {
       const result = generateMenu({
         recipes: [makeRecipe({ dishType: DishType.VEG })],
         rules: [{ type: DishType.MEAT }],
+        startDate: START_DATE,
       });
       expect(result.warnings).toHaveLength(1);
       expect(result.warnings[0]).toContain('MEAT');
@@ -150,6 +187,7 @@ describe('generateMenu', () => {
       const result = generateMenu({
         recipes: [makeRecipe({ dishType: DishType.MEAT })],
         rules: [{ type: DishType.MEAT }],
+        startDate: START_DATE,
       });
       expect(result.warnings).toEqual([]);
     });
