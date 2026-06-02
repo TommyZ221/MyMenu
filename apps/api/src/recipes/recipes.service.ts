@@ -3,6 +3,25 @@ import { Prisma, DishType, Difficulty } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateRecipeDto } from './dto/create-recipe.dto';
 import { UpdateRecipeDto } from './dto/update-recipe.dto';
+
+type RecipeWithRels = Prisma.RecipeGetPayload<{
+  include: { ingredients: { include: { ingredient: true } }; steps: true };
+}>;
+
+function flattenIngredients(recipe: RecipeWithRels) {
+  return {
+    ...recipe,
+    ingredients: recipe.ingredients.map(ri => ({
+      id: ri.id,
+      ingredientId: ri.ingredientId,
+      ingredientName: ri.ingredient.name,
+      category: ri.ingredient.category,
+      quantity: ri.quantity,
+      unit: ri.unit,
+      note: ri.note,
+    })),
+  };
+}
 import { FilterRecipeDto } from './dto/filter-recipe.dto';
 
 @Injectable()
@@ -28,7 +47,7 @@ export class RecipesService {
       }),
       this.prisma.recipe.count({ where }),
     ]);
-    return { items, total, page, pageSize };
+    return { items: items.map(flattenIngredients), total, page, pageSize };
   }
 
   async findOne(userId: string, id: string) {
@@ -40,12 +59,12 @@ export class RecipesService {
       },
     });
     if (!recipe) throw new NotFoundException(`Recipe ${id} not found`);
-    return recipe;
+    return flattenIngredients(recipe);
   }
 
   async create(userId: string, dto: CreateRecipeDto) {
     await this.validateIngredients(dto.ingredients.map(i => i.ingredientId));
-    return this.prisma.recipe.create({
+    const recipe = await this.prisma.recipe.create({
       data: {
         userId,
         name: dto.name,
@@ -73,6 +92,7 @@ export class RecipesService {
         steps: { orderBy: { order: 'asc' } },
       },
     });
+    return flattenIngredients(recipe);
   }
 
   async update(userId: string, id: string, dto: UpdateRecipeDto) {
@@ -88,7 +108,7 @@ export class RecipesService {
       if (steps) {
         await tx.recipeStep.deleteMany({ where: { recipeId: id } });
       }
-      return tx.recipe.update({
+      const updated = await tx.recipe.update({
         where: { id },
         data: {
           ...rest,
@@ -112,6 +132,7 @@ export class RecipesService {
           steps: { orderBy: { order: 'asc' } },
         },
       });
+      return flattenIngredients(updated);
     });
   }
 
