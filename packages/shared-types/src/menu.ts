@@ -1,20 +1,9 @@
 import type { ConfigRule } from './menu-config';
 import type { ID, ISODateString } from './common';
 import type { DishType, Recipe } from './recipe';
+import type { MealType } from './meal-type';
 
-export type MealType = 'BREAKFAST' | 'LUNCH' | 'DINNER';
-
-export const MEAL_TYPE_LABELS: Record<MealType, string> = {
-  BREAKFAST: '早餐',
-  LUNCH: '中饭',
-  DINNER: '晚饭',
-};
-
-export const MEAL_TYPE_ORDER: Record<MealType, number> = {
-  BREAKFAST: 1,
-  LUNCH: 2,
-  DINNER: 3,
-};
+export * from './meal-type';
 
 export interface MenuConfig {
   id: ID; name: string; rules: ConfigRule[]; isDefault: boolean; createdAt: ISODateString;
