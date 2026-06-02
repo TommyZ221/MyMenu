@@ -280,17 +280,18 @@ async function main() {
   console.log(`Seeded ${RECIPES.length} recipes`);
 
   await prisma.menuConfig.upsert({
-    where: { id: 'seed-config-3' },
+    where: { id: 'seed-config-1day' },
     update: {},
     create: {
-      id: 'seed-config-3',
+      id: 'seed-config-1day',
       userId: user.id,
-      name: '3 菜一荤一小荤一素',
+      name: '一日四菜 1 荤 1 小荤 1 素 1 汤',
       isDefault: true,
       rules: [
         { type: 'MEAT' },
         { type: 'SMALL_MEAT' },
         { type: 'VEG' },
+        { type: 'SOUP' },
       ],
     },
   });
