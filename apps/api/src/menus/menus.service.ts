@@ -184,6 +184,71 @@ export class MenusService {
     return this.prisma.menu.update({ where: { id }, data: dto });
   }
 
+  async regenerateItem(userId: string, menuId: string, itemId: string) {
+    const menu = await this.prisma.menu.findFirst({
+      where: { id: menuId, userId },
+    });
+    if (!menu) throw new NotFoundException(`Menu ${menuId} not found`);
+
+    const item = await this.prisma.menuItem.findFirst({ where: { id: itemId, menuId } });
+    if (!item) throw new NotFoundException(`MenuItem ${itemId} not found`);
+
+    const allItems = await this.prisma.menuItem.findMany({
+      where: { menuId },
+      select: { recipeId: true },
+    });
+    const usedRecipeIds = new Set(allItems.map(i => i.recipeId));
+    usedRecipeIds.delete(item.recipeId);
+
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const recentMenuItems = await this.prisma.menuItem.findMany({
+      where: { recipe: { userId }, date: { gte: sevenDaysAgo } },
+      select: { recipeId: true, date: true },
+    });
+    const lastUsedMap = new Map<string, number>();
+    const now = Date.now();
+    for (const it of recentMenuItems) {
+      const daysAgo = Math.floor((now - it.date.getTime()) / (24 * 60 * 60 * 1000));
+      const prev = lastUsedMap.get(it.recipeId);
+      if (prev === undefined || daysAgo < prev) lastUsedMap.set(it.recipeId, daysAgo);
+    }
+
+    const candidates = await this.prisma.recipe.findMany({
+      where: {
+        userId,
+        dishType: item.dishType,
+        id: { notIn: Array.from(usedRecipeIds) },
+      },
+      select: { id: true, dishType: true, difficulty: true, durationMin: true },
+    });
+
+    let picked: { id: string };
+
+    if (candidates.length > 0) {
+      const sorted = candidates.sort((a, b) => {
+        const la = lastUsedMap.get(a.id) ?? 9999;
+        const lb = lastUsedMap.get(b.id) ?? 9999;
+        return lb - la;
+      });
+      picked = sorted[0];
+    } else {
+      const fallback = await this.prisma.recipe.findMany({
+        where: { userId, dishType: item.dishType },
+        select: { id: true },
+      });
+      if (fallback.length === 0) {
+        throw new BadRequestException(`No recipes of type ${item.dishType} found`);
+      }
+      picked = fallback[Math.floor(Math.random() * fallback.length)];
+    }
+
+    return this.prisma.menuItem.update({
+      where: { id: itemId },
+      data: { recipeId: picked.id },
+    });
+  }
+
   async remove(userId: string, id: string) {
     await this.findOne(userId, id);
     await this.prisma.menu.delete({ where: { id } });

@@ -35,6 +35,15 @@ export class MenusController {
     return this.service.update(user.id, id, dto);
   }
 
+  @Patch(':menuId/items/:itemId')
+  regenerateItem(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('menuId') menuId: string,
+    @Param('itemId') itemId: string,
+  ) {
+    return this.service.regenerateItem(user.id, menuId, itemId);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
