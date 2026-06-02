@@ -46,10 +46,22 @@ export class MenusService {
     });
     if (!config) throw new NotFoundException(`Menu config ${dto.configId} not found`);
 
-    const startDate = new Date(dto.startDate);
+    return this._generateMenuFromConfig(userId, config, {
+      startDate: dto.startDate,
+      endDate: dto.endDate,
+      name: dto.name,
+    });
+  }
+
+  private async _generateMenuFromConfig(
+    userId: string,
+    config: { id: string; rules: unknown },
+    opts: { startDate: string; endDate?: string; name?: string },
+  ) {
+    const startDate = new Date(opts.startDate);
     startDate.setUTCHours(0, 0, 0, 0);
 
-    const endDateStr = dto.endDate ?? dto.startDate;
+    const endDateStr = opts.endDate ?? opts.startDate;
     const endDate = new Date(endDateStr);
     endDate.setUTCHours(0, 0, 0, 0);
     if (endDate < startDate) {
@@ -104,11 +116,11 @@ export class MenusService {
     const { days, warnings } = generateMenu({
       recipes: generatorRecipes,
       rules: rules as any,
-      startDate: dto.startDate,
+      startDate: opts.startDate,
       endDate: endDateStr,
     });
 
-    const name = dto.name || `菜单 ${dto.startDate}${dayCount > 1 ? ` ~ ${endDateStr}` : ''}`;
+    const name = opts.name || `菜单 ${opts.startDate}${dayCount > 1 ? ` ~ ${endDateStr}` : ''}`;
 
     const menu = await this.prisma.menu.create({
       data: {
@@ -134,6 +146,123 @@ export class MenusService {
     });
 
     return { menu, warnings };
+  }
+
+  async regenerate(userId: string, menuId: string) {
+    const oldMenu = await this.prisma.menu.findFirst({ where: { id: menuId, userId } });
+    if (!oldMenu) throw new NotFoundException(`Menu ${menuId} not found`);
+
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    if (oldMenu.endDate < today) {
+      throw new BadRequestException('Cannot regenerate a completed menu (endDate is in the past)');
+    }
+
+    if (!oldMenu.configId) {
+      throw new BadRequestException('Menu has no config to regenerate from');
+    }
+
+    const config = await this.prisma.menuConfig.findFirst({ where: { id: oldMenu.configId, userId } });
+    if (!config) throw new NotFoundException(`Menu config ${oldMenu.configId} not found`);
+
+    const startDateStr = oldMenu.startDate.toISOString().slice(0, 10);
+    const endDateStr = oldMenu.endDate.toISOString().slice(0, 10);
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.menu.delete({ where: { id: oldMenu.id } });
+      const result = await this._generateMenuFromConfigTx(tx, userId, config, {
+        startDate: startDateStr,
+        endDate: endDateStr,
+        name: oldMenu.name,
+      });
+      return result.menu;
+    });
+  }
+
+  private async _generateMenuFromConfigTx(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    config: { id: string; rules: unknown },
+    opts: { startDate: string; endDate?: string; name?: string },
+  ) {
+    const startDate = new Date(opts.startDate);
+    startDate.setUTCHours(0, 0, 0, 0);
+
+    const endDateStr = opts.endDate ?? opts.startDate;
+    const endDate = new Date(endDateStr);
+    endDate.setUTCHours(0, 0, 0, 0);
+    const dayCount = Math.floor((endDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000)) + 1;
+
+    const rules = config.rules as { type: string; mealType?: string | null; difficultyMax?: string; durationMax?: number }[];
+    if (!Array.isArray(rules) || rules.length === 0) {
+      throw new BadRequestException('Menu config has no rules');
+    }
+
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const recentMenuItems = await tx.menuItem.findMany({
+      where: { recipe: { userId }, date: { gte: sevenDaysAgo } },
+      select: { recipeId: true, date: true },
+    });
+
+    const lastUsedMap = new Map<string, number>();
+    const now = Date.now();
+    for (const it of recentMenuItems) {
+      const daysAgo = Math.floor((now - it.date.getTime()) / (24 * 60 * 60 * 1000));
+      const prev = lastUsedMap.get(it.recipeId);
+      if (prev === undefined || daysAgo < prev) lastUsedMap.set(it.recipeId, daysAgo);
+    }
+
+    const recipes = await tx.recipe.findMany({
+      where: { userId },
+      select: { id: true, dishType: true, difficulty: true, durationMin: true },
+    });
+
+    if (recipes.length === 0) {
+      throw new BadRequestException('No recipes found. Please create some recipes first.');
+    }
+
+    const generatorRecipes = recipes.map(r => ({
+      id: r.id,
+      dishType: r.dishType,
+      difficulty: r.difficulty,
+      durationMin: r.durationMin,
+      lastUsedDaysAgo: lastUsedMap.has(r.id) ? lastUsedMap.get(r.id)! : null,
+    }));
+
+    const { days } = generateMenu({
+      recipes: generatorRecipes,
+      rules: rules as any,
+      startDate: opts.startDate,
+      endDate: endDateStr,
+    });
+
+    const name = opts.name || `菜单 ${opts.startDate}${dayCount > 1 ? ` ~ ${endDateStr}` : ''}`;
+
+    const menu = await tx.menu.create({
+      data: {
+        userId,
+        name,
+        startDate,
+        endDate,
+        configId: config.id,
+        status: MenuStatus.ACTIVE,
+        items: {
+          create: days.flatMap(day =>
+            day.items.map((item, idx) => ({
+              date: new Date(`${day.date}T00:00:00Z`),
+              mealType: (item.mealType ?? null) as any,
+              dishType: item.dishType,
+              position: idx,
+              recipeId: item.recipeId,
+            })),
+          ),
+        },
+      },
+      include: { items: true },
+    });
+
+    return { menu };
   }
 
   async getShoppingList(userId: string, menuId: string) {

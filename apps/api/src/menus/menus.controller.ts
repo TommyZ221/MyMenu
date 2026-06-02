@@ -44,6 +44,11 @@ export class MenusController {
     return this.service.regenerateItem(user.id, menuId, itemId);
   }
 
+  @Post(':id/regenerate')
+  regenerate(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.service.regenerate(user.id, id);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
