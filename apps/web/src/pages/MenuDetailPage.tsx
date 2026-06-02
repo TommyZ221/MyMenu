@@ -50,12 +50,19 @@ export default function MenuDetailPage() {
   );
   if (!menu) return null;
 
-  const itemsByDate = menu.items.reduce<Record<string, typeof menu.items>>((acc, item) => {
-    const date = fmtDate(item.date);
-    if (!acc[date]) acc[date] = [];
-    acc[date].push(item);
-    return acc;
-  }, {});
+  const dishTypeOrder: Record<string, number> = {
+    MEAT: 1,
+    SMALL_MEAT: 2,
+    VEG: 3,
+    SOUP: 4,
+    COLD: 5,
+  };
+  const sortedItems = [...menu.items].sort((a, b) => {
+    const oa = dishTypeOrder[a.dishType] ?? 99;
+    const ob = dishTypeOrder[b.dishType] ?? 99;
+    if (oa !== ob) return oa - ob;
+    return a.position - b.position;
+  });
 
   return (
     <div className="min-h-screen bg-primary-50 p-4 md:p-8">
@@ -72,31 +79,27 @@ export default function MenuDetailPage() {
         <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
           <h1 className="text-2xl font-bold text-primary-800 mb-2">{menu.name}</h1>
           <p className="text-sm text-gray-600">
-            {fmtDate(menu.startDate)} ~ {fmtDate(menu.endDate)} · {menu.items.length} 道菜
+            {fmtDate(menu.startDate)} · {menu.items.length} 道菜
           </p>
         </div>
 
         <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
-          <h2 className="text-lg font-semibold text-primary-800 mb-3">每日菜单</h2>
-          <div className="space-y-3">
-            {Object.entries(itemsByDate).map(([date, items]) => (
-              <div key={date} className="border-l-2 border-primary-300 pl-3">
-                <p className="text-sm text-gray-500 mb-1">{date}</p>
-                <ul className="space-y-1">
-                  {items.map(item => (
-                    <li key={item.id} className="flex items-center justify-between">
-                      <Link to={`/recipes/${item.recipe.id}`} className="text-primary-700 hover:underline font-medium">
-                        {item.recipe.name}
-                      </Link>
-                      <span className="text-xs text-gray-500">
-                        {DISH_TYPE_LABELS[item.dishType]} · {DIFFICULTY_LABELS[item.recipe.difficulty]} · {item.recipe.durationMin} 分钟
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <h2 className="text-lg font-semibold text-primary-800 mb-3">菜单</h2>
+          <ul className="space-y-1">
+            {sortedItems.map((item, idx) => (
+              <li key={item.id} className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-gray-500 w-16">第 {idx + 1} 道菜</span>
+                  <Link to={`/recipes/${item.recipe.id}`} className="text-primary-700 hover:underline font-medium">
+                    {item.recipe.name}
+                  </Link>
+                </div>
+                <span className="text-xs text-gray-500">
+                  {DISH_TYPE_LABELS[item.dishType]} · {DIFFICULTY_LABELS[item.recipe.difficulty]} · {item.recipe.durationMin} 分钟
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         {shoppingList && (

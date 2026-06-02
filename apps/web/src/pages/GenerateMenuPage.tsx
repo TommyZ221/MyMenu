@@ -11,7 +11,7 @@ function today(): string {
 }
 
 function ruleSummary(cfg: MenuConfig): string {
-  return cfg.rules.map((r, idx) => `第 ${idx + 1} 天 ${DISH_TYPE_LABELS[r.type]}`).join('、');
+  return cfg.rules.map((r, idx) => `第 ${idx + 1} 道菜: ${DISH_TYPE_LABELS[r.type]}`).join('、');
 }
 
 export default function GenerateMenuPage() {
@@ -82,7 +82,7 @@ export default function GenerateMenuPage() {
               >
                 {configs.map(c => (
                   <option key={c.id} value={c.id}>
-                    {c.name} {c.isDefault ? '★' : ''} ({c.rules.length} 天)
+                    {c.name} {c.isDefault ? '★' : ''} ({c.rules.length} 道菜)
                   </option>
                 ))}
               </select>
@@ -101,7 +101,7 @@ export default function GenerateMenuPage() {
                 required
                 className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
               />
-              <p className="text-xs text-gray-500 mt-1">菜单将持续所选配置的规则天数</p>
+              <p className="text-xs text-gray-500 mt-1">所有菜都在这一天</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">菜单名称 (可选)</label>

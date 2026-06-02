@@ -128,14 +128,14 @@ export default function MenuConfigsPage() {
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-sm font-medium text-gray-700">规则 (每天 1 条) *</label>
+                <label className="block text-sm font-medium text-gray-700">菜谱 (一道菜对应一条规则) *</label>
                 <button type="button" onClick={addRule} className="text-sm text-primary-600 hover:underline">+ 添加规则</button>
               </div>
               <div className="space-y-2">
                 {rules.map((r, idx) => (
                   <div key={idx} className="border border-gray-200 rounded-md p-2 space-y-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-500 w-12">第 {idx + 1} 天</span>
+                      <span className="text-xs text-gray-500 w-16">第 {idx + 1} 道菜</span>
                       <select
                         value={r.type}
                         onChange={e => updateRule(idx, { type: e.target.value as DishType })}
@@ -208,7 +208,7 @@ export default function MenuConfigsPage() {
                 <div className="flex flex-wrap gap-1">
                   {cfg.rules.map((r, idx) => (
                     <span key={idx} className="text-xs bg-gray-100 text-gray-700 rounded-full px-2 py-0.5">
-                      第 {idx + 1} 天: {ruleLabel(r)}
+                      第 {idx + 1} 道菜: {ruleLabel(r)}
                     </span>
                   ))}
                 </div>
