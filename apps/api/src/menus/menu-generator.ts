@@ -18,6 +18,7 @@ export interface GeneratorRule {
 export interface GeneratorInput {
   recipes: GeneratorRecipe[];
   rules: GeneratorRule[];
+  startDate: string;
   random?: () => number;
 }
 
@@ -35,13 +36,6 @@ const DIFFICULTY_ORDER: Record<Difficulty, number> = { EASY: 1, MEDIUM: 2, HARD:
 
 function difficultyAtMost(d: Difficulty, max: Difficulty): boolean {
   return DIFFICULTY_ORDER[d] <= DIFFICULTY_ORDER[max];
-}
-
-function dateToString(d: Date): string {
-  const yyyy = d.getUTCFullYear();
-  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(d.getUTCDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
 }
 
 function isEligible(recipe: GeneratorRecipe, rule: GeneratorRule, usedInMenu: Set<string>): boolean {
@@ -73,26 +67,26 @@ function weightedPick<T>(items: T[], weights: number[], random: () => number): T
 export function generateMenu(input: GeneratorInput): GeneratorOutput {
   const random = input.random ?? Math.random;
   const warnings: string[] = [];
-  const days: GeneratedDay[] = [];
-  const usedInMenu = new Set<string>();
 
-  input.rules.forEach((rule, dayIdx) => {
-    const date = dateToString(new Date(Date.UTC(2000, 0, dayIdx + 1)));
+  if (input.rules.length === 0) {
+    return { days: [], warnings: ['没有配置任何菜'] };
+  }
+
+  const usedInMenu = new Set<string>();
+  const items: { dishType: DishType; recipeId: string; recipeName: string }[] = [];
+
+  input.rules.forEach((rule, idx) => {
     const eligible = input.recipes.filter(r => isEligible(r, rule, usedInMenu));
     if (eligible.length === 0) {
-      warnings.push(`Day ${dayIdx + 1} (${date}): no eligible recipe for type ${rule.type}`);
-      days.push({ date, items: [] });
+      warnings.push(`第 ${idx + 1} 道菜：找不到 ${rule.type} 类型的菜谱`);
       return;
     }
     const pick = eligible.length === 1
       ? eligible[0]
       : weightedPick(eligible, eligible.map(weightOf), random);
     usedInMenu.add(pick.id);
-    days.push({
-      date,
-      items: [{ dishType: pick.dishType, recipeId: pick.id, recipeName: pick.name }],
-    });
+    items.push({ dishType: pick.dishType, recipeId: pick.id, recipeName: pick.name });
   });
 
-  return { days, warnings };
+  return { days: [{ date: input.startDate, items }], warnings };
 }
