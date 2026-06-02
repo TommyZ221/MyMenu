@@ -31,7 +31,6 @@ export interface GeneratorItem {
   mealType: MealType | null;
   position: number;
   recipeId: string;
-  eligibleCount: number;
 }
 
 export interface GeneratorDay {
@@ -94,6 +93,10 @@ export function generateMenu(input: GeneratorInput): GeneratorResult {
   }
 
   const end = endDate ?? startDate;
+  if (new Date(end) < new Date(startDate)) {
+    return { days: [], warnings: ['endDate 必须 >= startDate'] };
+  }
+
   const dates = eachDateInRange(startDate, end);
 
   const used = new Set<string>(excludeRecipeIds ?? []);
@@ -127,7 +130,7 @@ export function generateMenu(input: GeneratorInput): GeneratorResult {
       if (candidates.length === 0) return;
 
       const picked = pickWeighted(candidates, rng);
-      if (!allowRepeat || candidates.length > 1 || !excludeRecipeIds?.has(picked.id)) {
+      if (!allowRepeat) {
         used.add(picked.id);
       }
       day.items.push({
@@ -135,7 +138,6 @@ export function generateMenu(input: GeneratorInput): GeneratorResult {
         mealType: rule.mealType ?? null,
         position: ruleIdx,
         recipeId: picked.id,
-        eligibleCount,
       });
     });
   });
