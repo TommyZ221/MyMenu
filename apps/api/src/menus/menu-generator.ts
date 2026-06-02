@@ -99,7 +99,8 @@ export function generateMenu(input: GeneratorInput): GeneratorResult {
 
   const dates = eachDateInRange(startDate, end);
 
-  const used = new Set<string>(excludeRecipeIds ?? []);
+  const excludeSet = new Set<string>(excludeRecipeIds ?? []);
+  const used = new Set<string>(excludeSet);
   const warnings: string[] = [];
   const sortedRules = [...rules].sort((a, b) => {
     const ma = a.mealType ? MEAL_PRIORITY[a.mealType] : 99;
@@ -113,12 +114,10 @@ export function generateMenu(input: GeneratorInput): GeneratorResult {
   sortedRules.forEach((rule, ruleIdx) => {
     days.forEach((day, dayIdx) => {
       let candidates = recipes.filter(r => isEligible(r, rule) && !used.has(r.id));
-      let eligibleCount = candidates.length;
       let allowRepeat = false;
 
       if (candidates.length === 0) {
-        candidates = recipes.filter(r => isEligible(r, rule));
-        eligibleCount = candidates.length;
+        candidates = recipes.filter(r => isEligible(r, rule) && !excludeSet.has(r.id));
         allowRepeat = true;
         if (candidates.length > 0) {
           warnings.push(`菜谱不足：第 ${dayIdx + 1} 天 ${rule.mealType ?? '该餐'} ${rule.type} 允许重复`);
