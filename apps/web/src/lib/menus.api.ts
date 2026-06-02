@@ -1,5 +1,5 @@
+import type { Menu, ShoppingList, GenerateMenuInput } from '@mymenu/shared-types';
 import { api } from './api';
-import type { Menu, ShoppingList } from '@mymenu/shared-types';
 
 export interface MenuListItem {
   id: string;
@@ -11,16 +11,12 @@ export interface MenuListItem {
   _count: { items: number };
 }
 
-export interface GenerateMenuInput {
-  configId: string;
-  startDate: string;
-  name?: string;
-}
-
 export const menusApi = {
   list: () => api.get<MenuListItem[]>('/menus'),
   get: (id: string) => api.get<Menu>(`/menus/${id}`),
-  generate: (data: GenerateMenuInput) => api.post<{ menu: Menu; warnings: string[] }>('/menus/generate', data),
   shoppingList: (id: string) => api.get<ShoppingList>(`/menus/${id}/shopping-list`),
+  generate: (input: GenerateMenuInput) => api.post<{ menu: Menu; warnings: string[] }>('/menus/generate', input),
   remove: (id: string) => api.delete<void>(`/menus/${id}`),
+  regenerateItem: (menuId: string, itemId: string) =>
+    api.patch<{ id: string; recipeId: string }>(`/menus/${menuId}/items/${itemId}`),
 };
