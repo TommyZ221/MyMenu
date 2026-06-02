@@ -88,6 +88,9 @@ describe('Menus (e2e)', () => {
       expect(res.body.menu.items).toHaveLength(2);
       expect(res.body.menu.items[0].dishType).toBe(DishType.MEAT);
       expect(res.body.menu.items[1].dishType).toBe(DishType.VEG);
+      // 新模型：1 menuConfig = 1 天, startDate === endDate
+      expect(res.body.menu.startDate).toBe('2026-06-01');
+      expect(res.body.menu.endDate).toBe('2026-06-01');
     });
 
     it('returns 404 for unknown config', async () => {
