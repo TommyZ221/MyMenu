@@ -1,26 +1,10 @@
+import type { MenuConfig, CreateMenuConfigInput, UpdateMenuConfigInput } from '@mymenu/shared-types';
 import { api } from './api';
-import type { MenuConfig, DishType, Difficulty } from '@mymenu/shared-types';
-
-export interface ConfigRuleInput {
-  type: DishType;
-  difficultyMax?: Difficulty;
-  durationMax?: number;
-}
-export interface CreateMenuConfigInput {
-  name: string;
-  rules: ConfigRuleInput[];
-  isDefault?: boolean;
-}
-export interface UpdateMenuConfigInput {
-  name?: string;
-  rules?: ConfigRuleInput[];
-  isDefault?: boolean;
-}
 
 export const menuConfigsApi = {
   list: () => api.get<MenuConfig[]>('/menu-configs'),
-  get: (id: string) => api.get<MenuConfig>(`/menu-configs/${id}`),
-  create: (data: CreateMenuConfigInput) => api.post<MenuConfig>('/menu-configs', data),
-  update: (id: string, data: UpdateMenuConfigInput) => api.patch<MenuConfig>(`/menu-configs/${id}`, data),
+  create: (input: CreateMenuConfigInput) => api.post<MenuConfig>('/menu-configs', input),
+  update: (id: string, input: UpdateMenuConfigInput) => api.patch<MenuConfig>(`/menu-configs/${id}`, input),
+  setDefault: (id: string) => api.patch<MenuConfig>(`/menu-configs/${id}`, { isDefault: true }),
   remove: (id: string) => api.delete<void>(`/menu-configs/${id}`),
 };

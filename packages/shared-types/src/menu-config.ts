@@ -14,3 +14,16 @@ export interface ConfigRule {
   difficultyMax?: Difficulty;
   durationMax?: number;
 }
+
+/** 前端表单输入 - 与后端 UpdateMenuConfigDto 对齐 */
+export interface CreateMenuConfigInput {
+  name: string;
+  rules: ConfigRule[];
+  isDefault?: boolean;
+}
+
+export interface UpdateMenuConfigInput {
+  name?: string;
+  rules?: ConfigRule[];
+  isDefault?: boolean;
+}
