@@ -7,6 +7,7 @@ interface HeroButtonProps {
 export default function HeroButton({ onClick, loading, hasMenu }: HeroButtonProps) {
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={loading}
       className="inline-flex items-center justify-center h-16 px-10 rounded-full bg-[#0071e3] text-white text-lg font-semibold hover:bg-[#0077ed] active:bg-[#006edb] transition-all shadow-md hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
