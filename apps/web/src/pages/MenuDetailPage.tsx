@@ -27,11 +27,13 @@ export default function MenuDetailPage() {
 
   useEffect(() => {
     if (!id) return;
+    let cancelled = false;
     setLoading(true);
     Promise.all([menusApi.get(id), menusApi.shoppingList(id)])
-      .then(([m, sl]) => { setMenu(m); setShoppingList(sl); })
-      .catch(e => setError(e.message || '加载失败'))
-      .finally(() => setLoading(false));
+      .then(([m, sl]) => { if (!cancelled) { setMenu(m); setShoppingList(sl); } })
+      .catch(e => { if (!cancelled) setError(e.message || '加载失败'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [id]);
 
   async function onDelete() {
