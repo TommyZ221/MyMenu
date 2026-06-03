@@ -8,10 +8,15 @@ export default function RegisterPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [localError, setLocalError] = useState<string | null>(null);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (password !== confirm) return;
+    if (password !== confirm) {
+      setLocalError('两次密码不一致');
+      return;
+    }
+    setLocalError(null);
     try {
       await register(username, password);
       navigate('/', { replace: true });
@@ -27,7 +32,9 @@ export default function RegisterPage() {
           <p className="text-primary-400 mt-2 text-[17px]">创建你的菜单管家</p>
         </div>
         <form onSubmit={onSubmit} className="space-y-4">
+          <label htmlFor="reg-username" className="sr-only">用户名</label>
           <input
+            id="reg-username"
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -40,7 +47,9 @@ export default function RegisterPage() {
             autoComplete="username"
           />
           <p className="text-xs text-primary-400 -mt-2">3-20 字符，字母数字下划线</p>
+          <label htmlFor="reg-password" className="sr-only">密码</label>
           <input
+            id="reg-password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -50,7 +59,9 @@ export default function RegisterPage() {
             minLength={6}
             autoComplete="new-password"
           />
+          <label htmlFor="reg-confirm" className="sr-only">确认密码</label>
           <input
+            id="reg-confirm"
             type="password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
@@ -63,7 +74,7 @@ export default function RegisterPage() {
           {password !== confirm && confirm && (
             <div className="text-xs text-red-500">两次密码不一致</div>
           )}
-          {error && <div className="text-sm text-red-500 text-center">{error}</div>}
+          {(localError || error) && <div className="text-sm text-red-500 text-center">{localError || error}</div>}
           <button
             type="submit"
             disabled={loading || password !== confirm}
