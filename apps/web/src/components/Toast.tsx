@@ -16,23 +16,20 @@ export default function Toast() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`${typeStyles[toast.type]} text-white px-5 py-3 rounded-xl shadow-lg text-sm max-w-sm animate-slide-up`}
-          onClick={() => dismissToast(toast.id)}
+          className={`${typeStyles[toast.type]} text-white px-4 py-3 rounded-xl shadow-lg text-sm max-w-sm animate-slide-up flex items-center gap-3`}
           role="alert"
         >
-          {toast.message}
+          <span className="flex-1">{toast.message}</span>
+          <button
+            onClick={() => dismissToast(toast.id)}
+            onKeyDown={(e) => e.key === 'Enter' && dismissToast(toast.id)}
+            className="text-white/80 hover:text-white transition-colors text-base leading-none"
+            aria-label="关闭通知"
+          >
+            ×
+          </button>
         </div>
       ))}
-
-      <style>{`
-        @keyframes slide-up {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .animate-slide-up {
-          animation: slide-up 0.25s ease-out;
-        }
-      `}</style>
     </div>
   );
 }
