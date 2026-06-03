@@ -11,17 +11,24 @@ export default function PantryPage() {
   const [search, setSearch] = useState('');
   const [submitting, setSubmitting] = useState<string | null>(null);
 
+  let cancelled = false;
   function load() {
     setLoading(true);
+    setError(null);
     Promise.all([pantryApi.list(), ingredientsApi.list()])
       .then(([p, all]) => {
+        if (cancelled) return;
         setPantry(p);
         setAllIngredients(all);
       })
-      .catch(e => setError(e.message || '加载失败'))
-      .finally(() => setLoading(false));
+      .catch(e => {
+        if (!cancelled) setError(e.message || '加载失败');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
   }
-  useEffect(load, []);
+  useEffect(() => { cancelled = false; load(); return () => { cancelled = true; }; }, []);
 
   const pantryIds = new Set(pantry.map(p => p.ingredientId));
   const available = allIngredients
