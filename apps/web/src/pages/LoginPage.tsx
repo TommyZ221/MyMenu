@@ -15,7 +15,8 @@ export default function LoginPage() {
       await login(username, password);
       const from = (location.state as { from?: Location })?.from?.pathname || '/';
       navigate(from, { replace: true });
-    } catch {
+    } catch (e) {
+      console.error('Login failed:', e);
     }
   }
 
@@ -27,7 +28,9 @@ export default function LoginPage() {
           <p className="text-primary-400 mt-2 text-[17px]">今天吃什么好呢？</p>
         </div>
         <form onSubmit={onSubmit} className="space-y-4">
+          <label htmlFor="login-username" className="sr-only">用户名</label>
           <input
+            id="login-username"
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -36,7 +39,9 @@ export default function LoginPage() {
             required
             autoComplete="username"
           />
+          <label htmlFor="login-password" className="sr-only">密码</label>
           <input
+            id="login-password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

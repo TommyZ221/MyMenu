@@ -20,7 +20,8 @@ export default function RegisterPage() {
     try {
       await register(username, password);
       navigate('/', { replace: true });
-    } catch {
+    } catch (e) {
+      console.error('Register failed:', e);
     }
   }
 
