@@ -1,4 +1,5 @@
-import type { Menu, MenuItem } from '@mymenu/shared-types';
+import { DISH_TYPE_LABELS } from '@mymenu/shared-types';
+import type { Menu, MenuItem, DishType } from '@mymenu/shared-types';
 import ShoppingList from './ShoppingList';
 
 interface TodayMenuProps {
@@ -56,7 +57,7 @@ export default function TodayMenu({ menu, shoppingItems }: TodayMenuProps) {
                     <span className="ml-2 text-xs text-primary-400">{item.recipe.durationMin}分钟</span>
                   </div>
                   <span className="text-xs text-primary-400 bg-white rounded-full px-2.5 py-0.5">
-                    {item.dishType}
+                    {DISH_TYPE_LABELS[item.dishType as DishType]}
                   </span>
                 </div>
               ))}
@@ -71,15 +72,7 @@ export default function TodayMenu({ menu, shoppingItems }: TodayMenuProps) {
         <ShoppingList items={shoppingItems} />
       </div>
 
-      <style>{`
-        @keyframes fade-in {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-          animation: fade-in 0.35s ease-out;
-        }
-      `}</style>
+
     </div>
   );
 }
