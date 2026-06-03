@@ -68,6 +68,7 @@ export default function MenusPage() {
   async function onDelete(m: MenuListItem) {
     if (!confirm(`确定要删除"${m.name}"吗？`)) return;
     setBusyId(m.id);
+    setError(null);
     try {
       await menusApi.remove(m.id);
       await load();
@@ -81,6 +82,7 @@ export default function MenusPage() {
   async function onRegenerate(m: MenuListItem) {
     if (!confirm(`重新生成"${m.name}"会删除当前所有菜品并重新随机，确定吗？`)) return;
     setBusyId(m.id);
+    setError(null);
     try {
       const newMenu = await menusApi.regenerate(m.id);
       navigate(`/menus/${newMenu.id}`);
@@ -105,7 +107,7 @@ export default function MenusPage() {
 
       {error && <div className="bg-red-50 text-red-600 rounded-xl p-3 mb-4 text-sm">{error}</div>}
 
-      {!loading && menus.length === 0 && (
+      {!loading && !error && menus.length === 0 && (
         <div className="text-center text-primary-400 py-16">
           <p className="mb-2">还没有菜单</p>
           <Link to="/menus/new" className="text-[#0071e3] hover:underline">生成第一个菜单 →</Link>
@@ -126,6 +128,9 @@ export default function MenusPage() {
                   <div
                     key={m.id}
                     onClick={() => navigate(`/menus/${m.id}`)}
+                    onKeyDown={(e) => e.key === 'Enter' && navigate(`/menus/${m.id}`)}
+                    role="button"
+                    tabIndex={0}
                     className={`bg-primary-50 rounded-xl px-4 py-3.5 cursor-pointer hover:bg-primary-100 transition-colors ${
                       status === 'PAST' ? 'opacity-50' : ''
                     }`}
