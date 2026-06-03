@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { recipesApi } from '../lib/recipes.api';
 import type { Recipe, DishType, Difficulty } from '@mymenu/shared-types';
@@ -14,15 +14,23 @@ export default function RecipesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const searchTimer = useRef<ReturnType<typeof setTimeout>>();
   const [dishType, setDishType] = useState<DishType | ''>('');
   const [difficulty, setDifficulty] = useState<Difficulty | ''>('');
+
+  useEffect(() => {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => { if (searchTimer.current) clearTimeout(searchTimer.current); };
+  }, [search]);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     recipesApi
       .list({
-        search: search || undefined,
+        search: debouncedSearch || undefined,
         dishType: dishType || undefined,
         difficulty: difficulty || undefined,
         pageSize: 50,
@@ -35,7 +43,7 @@ export default function RecipesPage() {
       .catch(e => !cancelled && setError(e.message || '加载失败'))
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
-  }, [search, dishType, difficulty]);
+  }, [debouncedSearch, dishType, difficulty]);
 
   return (
     <div className="px-4 py-6 max-w-4xl mx-auto">
