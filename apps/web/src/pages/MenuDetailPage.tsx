@@ -51,12 +51,9 @@ export default function MenuDetailPage() {
     if (!id) return;
     setRegenerating(itemId);
     try {
-      const updated = await menusApi.regenerateItem(id, itemId);
-      setMenu(m => m ? {
-        ...m,
-        items: m.items.map(it => it.id === itemId ? { ...it, recipeId: updated.recipeId } : it),
-      } : m);
-      const sl = await menusApi.shoppingList(id);
+      await menusApi.regenerateItem(id, itemId);
+      const [menuData, sl] = await Promise.all([menusApi.get(id), menusApi.shoppingList(id)]);
+      setMenu(menuData);
       setShoppingList(sl);
     } catch (e) {
       setError((e as Error).message || '重新生成失败');
