@@ -53,7 +53,10 @@ cd mymenu
 # 2. 复制环境变量模板
 cp .env.example .env
 
-# 3. 启动所有服务
+# 3. 一键启动所有服务（推荐）
+docker compose up -d
+
+# 或手动构建：
 pnpm dev:build
 # 或直接：docker compose -f docker-compose.dev.yml up --build
 ```
@@ -112,6 +115,7 @@ MyMenu/
 │   └── superpowers/        # 设计 + 计划文档
 ├── docker/
 │   └── nginx.prod.conf     # 生产 nginx 配置
+├── docker-compose.yml      # 一键启动（快捷方式 → docker-compose.dev.yml）
 ├── docker-compose.dev.yml  # 开发环境
 ├── docker-compose.prod.yml # 生产环境
 ├── Dockerfile.dev          # 开发镜像
