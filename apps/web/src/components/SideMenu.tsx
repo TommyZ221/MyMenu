@@ -9,7 +9,7 @@ const menuItems = [
 ];
 
 export default function SideMenu() {
-  const { sideMenuOpen, closeSideMenu } = useUIStore();
+  const { sideMenuOpen, closeSideMenu, showToast } = useUIStore();
 
   return (
     <>
@@ -48,7 +48,7 @@ export default function SideMenu() {
             </Link>
           ))}
           <button
-            onClick={() => { closeSideMenu(); alert('MyMenu v1.0 — 帮你决定今天吃什么'); }}
+            onClick={() => { closeSideMenu(); showToast('MyMenu v1.0 — 帮你决定今天吃什么', 'info'); }}
             className="block w-full text-left px-4 py-3 rounded-lg text-primary-400 hover:bg-primary-100 transition-colors text-[15px]"
           >
             关于
