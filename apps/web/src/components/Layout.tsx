@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
 import { useUIStore } from '../stores/ui.store';
@@ -10,6 +11,18 @@ export default function Layout() {
   const { toggleSideMenu, sideMenuOpen } = useUIStore();
 
   const hideNav = ['/login', '/register'].includes(location.pathname);
+  const pageTitles: Record<string, string> = {
+    '/': '今天吃什么',
+    '/recipes': '菜谱库',
+    '/menus': '菜单历史',
+    '/menu-configs': '菜单配置',
+    '/pantry': '基础调料',
+  };
+
+  useEffect(() => {
+    const base = '/' + location.pathname.split('/').filter(Boolean)[0] || '/';
+    document.title = `MyMenu - ${pageTitles[base] || '今天吃什么'}`;
+  }, [location.pathname]);
 
   if (hideNav) {
     return <Outlet />;
