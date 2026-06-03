@@ -20,7 +20,10 @@ export default function HomePage() {
   const showToast = useUIStore((s) => s.showToast);
 
   useEffect(() => {
+    let cancelled = false;
+    setState('loading');
     menusApi.list().then((items) => {
+      if (cancelled) return;
       const todayMenus = items.filter(
         (m) => m.startDate <= today() && m.endDate >= today()
       );
@@ -30,15 +33,17 @@ export default function HomePage() {
           menusApi.get(id),
           menusApi.shoppingList(id),
         ]).then(([menuData, listData]) => {
+          if (cancelled) return;
           setMenu(menuData);
           setShoppingItems(listData.items);
           setState('success');
         });
       }
-      setState('empty');
+      if (!cancelled) setState('empty');
     }).catch(() => {
-      setState('empty');
+      if (!cancelled) setState('empty');
     });
+    return () => { cancelled = true; };
   }, []);
 
   async function handleGenerate() {
