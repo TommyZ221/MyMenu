@@ -56,7 +56,7 @@ function ConfigFormModal({ initial, onClose, onSaved }: FormModalProps) {
         const payload: CreateMenuConfigInput = { name, rules, isDefault };
         await menuConfigsApi.create(payload);
       }
-      onSaved();
+      await onSaved();
       onClose();
     } catch (e) {
       setError((e as Error).message);
