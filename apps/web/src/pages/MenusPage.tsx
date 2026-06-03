@@ -21,24 +21,19 @@ function classifyMenu(menu: MenuListItem, today: string): MenuStatus {
   return 'TODAY';
 }
 
-const STATUS_LABEL: Record<MenuStatus, string> = {
-  FUTURE: '未来',
-  TODAY: '进行中',
-  PAST: '已完成',
-};
-
-const STATUS_BADGE: Record<MenuStatus, string> = {
-  FUTURE: 'bg-purple-100 text-purple-700',
-  TODAY: 'bg-green-100 text-green-700',
-  PAST: 'bg-gray-100 text-gray-600',
-};
-
-const SECTION_ORDER: MenuStatus[] = ['FUTURE', 'TODAY', 'PAST'];
 const SECTION_TITLE: Record<MenuStatus, string> = {
   FUTURE: '未来',
   TODAY: '今天',
   PAST: '已完成',
 };
+
+const STATUS_BADGE: Record<MenuStatus, string> = {
+  FUTURE: 'bg-primary-100 text-primary-600',
+  TODAY: 'bg-green-100 text-green-700',
+  PAST: 'bg-primary-100 text-primary-300',
+};
+
+const SECTION_ORDER: MenuStatus[] = ['FUTURE', 'TODAY', 'PAST'];
 
 export default function MenusPage() {
   const navigate = useNavigate();
@@ -96,81 +91,76 @@ export default function MenusPage() {
     }
   }
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-gray-500">加载中...</div>;
+  if (loading) return <div className="flex items-center justify-center pt-16 text-primary-400">加载中...</div>;
 
   return (
-    <div className="min-h-screen bg-primary-50 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto">
-        <div className="flex items-center justify-between mb-4">
-          <Link to="/" className="text-sm text-primary-600 hover:underline">← 返回首页</Link>
-          <Link
-            to="/menus/new"
-            className="bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium px-4 py-2 rounded-md"
-          >+ 生成新菜单</Link>
+    <div className="px-4 py-6 max-w-3xl mx-auto">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-primary-800">菜单历史</h1>
+        <Link
+          to="/menus/new"
+          className="bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors"
+        >+ 生成新菜单</Link>
+      </div>
+
+      {error && <div className="bg-red-50 text-red-600 rounded-xl p-3 mb-4 text-sm">{error}</div>}
+
+      {!loading && menus.length === 0 && (
+        <div className="text-center text-primary-400 py-16">
+          <p className="mb-2">还没有菜单</p>
+          <Link to="/menus/new" className="text-[#0071e3] hover:underline">生成第一个菜单 →</Link>
         </div>
-        <h1 className="text-2xl font-bold text-primary-800 mb-4">菜单历史</h1>
+      )}
 
-        {error && <div className="bg-red-50 text-red-600 rounded-md p-3 mb-4 text-sm">{error}</div>}
-
-        {!loading && menus.length === 0 && (
-          <div className="text-center text-gray-500 py-8">
-            <p className="mb-2">还没有菜单</p>
-            <Link to="/menus/new" className="text-primary-600 hover:underline">生成第一个菜单 →</Link>
-          </div>
-        )}
-
-        <div className="space-y-6">
-          {SECTION_ORDER.map(status => {
-            const items = grouped[status];
-            if (items.length === 0) return null;
-            return (
-              <section key={status}>
-                <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                  ── {SECTION_TITLE[status]} ({items.length}) ──
-                </h2>
-                <div className="space-y-3">
-                  {items.map(m => (
-                    <div
-                      key={m.id}
-                      onClick={() => navigate(`/menus/${m.id}`)}
-                      className={`block bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition cursor-pointer ${
-                        status === 'PAST' ? 'opacity-60' : ''
-                      }`}
-                    >
-                      <div className="flex items-start justify-between mb-1 gap-2">
-                        <h3 className="font-semibold text-primary-800 flex-1">{m.name}</h3>
-                        <span className={`text-xs rounded-full px-2 py-0.5 whitespace-nowrap ${STATUS_BADGE[status]}`}>
-                          {STATUS_LABEL[status]}
-                        </span>
-                      </div>
-                      <p className="text-sm text-gray-600">
-                        {fmtDate(m.startDate)}{fmtDate(m.startDate) !== fmtDate(m.endDate) && ` ~ ${fmtDate(m.endDate)}`} · {m._count.items} 道菜
-                      </p>
-                      <div className="flex items-center gap-2 mt-2 text-sm">
+      <div className="space-y-8">
+        {SECTION_ORDER.map(status => {
+          const items = grouped[status];
+          if (items.length === 0) return null;
+          return (
+            <section key={status}>
+              <h2 className="text-sm font-semibold text-primary-400 uppercase tracking-wide mb-3">
+                {SECTION_TITLE[status]} ({items.length})
+              </h2>
+              <div className="space-y-2">
+                {items.map(m => (
+                  <div
+                    key={m.id}
+                    onClick={() => navigate(`/menus/${m.id}`)}
+                    className={`bg-primary-50 rounded-xl px-4 py-3.5 cursor-pointer hover:bg-primary-100 transition-colors ${
+                      status === 'PAST' ? 'opacity-50' : ''
+                    }`}
+                  >
+                    <div className="flex items-start justify-between mb-1 gap-2">
+                      <h3 className="font-semibold text-primary-800 flex-1">{m.name}</h3>
+                      <span className={`text-xs rounded-full px-2.5 py-0.5 whitespace-nowrap ${STATUS_BADGE[status]}`}>
+                        {status === 'TODAY' ? '进行中' : status === 'FUTURE' ? '未来' : '已完成'}
+                      </span>
+                    </div>
+                    <p className="text-sm text-primary-400">
+                      {fmtDate(m.startDate)}{fmtDate(m.startDate) !== fmtDate(m.endDate) && ` ~ ${fmtDate(m.endDate)}`} · {m._count.items} 道菜
+                    </p>
+                    <div className="flex items-center gap-3 mt-2 text-sm">
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); onDelete(m); }}
+                        disabled={busyId === m.id}
+                        className="text-red-500 hover:text-red-600 transition-colors disabled:opacity-50"
+                      >删除</button>
+                      {status !== 'PAST' && (
                         <button
                           type="button"
-                          onClick={(e) => { e.stopPropagation(); onDelete(m); }}
+                          onClick={(e) => { e.stopPropagation(); onRegenerate(m); }}
                           disabled={busyId === m.id}
-                          className="text-red-500 hover:underline disabled:opacity-50"
-                          title="删除菜单"
-                        >🗑 删除</button>
-                        {status !== 'PAST' && (
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); onRegenerate(m); }}
-                            disabled={busyId === m.id}
-                            className="text-purple-600 hover:underline disabled:opacity-50"
-                            title="整菜单重新生成"
-                          >🔄 重新生成</button>
-                        )}
-                      </div>
+                          className="text-[#0071e3] hover:text-[#0077ed] transition-colors disabled:opacity-50"
+                        >重新生成</button>
+                      )}
                     </div>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

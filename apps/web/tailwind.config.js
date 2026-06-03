@@ -5,10 +5,22 @@ export default {
     extend: {
       colors: {
         primary: {
-          50: '#fef3e8', 100: '#fce4c8', 200: '#f8c889', 300: '#f4a548',
-          400: '#ef8a1f', 500: '#d96f12', 600: '#b85a0e', 700: '#97480d',
-          800: '#7a3a0e', 900: '#652f0e',
+          50: '#f5f5f7', 100: '#e8e8ed', 200: '#d2d2d7',
+          300: '#aeaeb2', 400: '#86868b', 500: '#6e6e73',
+          600: '#515154', 700: '#3a3a3c', 800: '#1d1d1f',
+          900: '#000000',
         },
+        accent: {
+          DEFAULT: '#0071e3',
+          hover: '#0077ed',
+          active: '#006edb',
+        },
+      },
+      fontFamily: {
+        sans: [
+          '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto',
+          '"Helvetica Neue"', 'Arial', '"Noto Sans SC"', 'sans-serif',
+        ],
       },
     },
   },

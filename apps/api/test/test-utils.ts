@@ -25,4 +25,5 @@ export async function cleanDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.recipe.deleteMany();
   await prisma.pantryItem.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.ingredient.deleteMany();
 }

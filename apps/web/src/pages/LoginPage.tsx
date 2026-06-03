@@ -16,50 +16,48 @@ export default function LoginPage() {
       const from = (location.state as { from?: Location })?.from?.pathname || '/';
       navigate(from, { replace: true });
     } catch {
-      // error is in store
     }
   }
 
   return (
-    <div className="min-h-screen bg-primary-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-sm p-8 w-full max-w-md">
-        <h1 className="text-2xl font-bold text-primary-800 mb-1">欢迎回来</h1>
-        <p className="text-sm text-gray-600 mb-6">登录 MyMenu 继续</p>
+    <div className="min-h-screen flex items-center justify-center p-4 bg-white">
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-10">
+          <h1 className="text-[40px] font-bold text-primary-800">MyMenu</h1>
+          <p className="text-primary-400 mt-2 text-[17px]">今天吃什么好呢？</p>
+        </div>
         <form onSubmit={onSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">用户名</label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-400"
-              required
-              autoComplete="username"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">密码</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-400"
-              required
-              autoComplete="current-password"
-            />
-          </div>
-          {error && <div className="text-sm text-red-600 bg-red-50 rounded-md p-2">{error}</div>}
+          <input
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="用户名"
+            className="w-full bg-primary-50 rounded-xl px-4 py-3.5 text-[15px] text-primary-800 placeholder-primary-400 outline-none focus:ring-2 focus:ring-[#0071e3]/30 transition-all"
+            required
+            autoComplete="username"
+          />
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="密码"
+            className="w-full bg-primary-50 rounded-xl px-4 py-3.5 text-[15px] text-primary-800 placeholder-primary-400 outline-none focus:ring-2 focus:ring-[#0071e3]/30 transition-all"
+            required
+            autoComplete="current-password"
+          />
+          {error && <div className="text-sm text-red-500 text-center">{error}</div>}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 rounded-md disabled:opacity-50"
+            className="w-full bg-[#0071e3] hover:bg-[#0077ed] active:bg-[#006edb] text-white font-medium py-3.5 rounded-full text-[15px] transition-all disabled:opacity-50"
           >
             {loading ? '登录中...' : '登录'}
           </button>
         </form>
-        <div className="text-sm text-gray-600 mt-4 text-center">
-          还没有账号？<Link to="/register" className="text-primary-600 hover:underline">注册</Link>
-        </div>
+        <p className="text-sm text-primary-400 mt-6 text-center">
+          还没有账号？
+          <Link to="/register" className="text-[#0071e3] hover:underline ml-1">注册</Link>
+        </p>
       </div>
     </div>
   );

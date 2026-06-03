@@ -38,60 +38,57 @@ export default function RecipesPage() {
   }, [search, dishType, difficulty]);
 
   return (
-    <div className="min-h-screen bg-primary-50 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-center justify-between mb-4">
-          <Link to="/" className="text-sm text-primary-600 hover:underline">← 返回首页</Link>
-          <Link
-            to="/recipes/new"
-            className="bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium px-4 py-2 rounded-md"
-          >+ 新建菜谱</Link>
-        </div>
-        <h1 className="text-2xl font-bold text-primary-800 mb-4">菜谱库 ({total})</h1>
-
-        <div className="bg-white rounded-lg p-4 shadow-sm mb-4 space-y-3">
-          <input
-            type="text"
-            placeholder="搜索菜名..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-400"
-          />
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              value={dishType}
-              onChange={e => setDishType(e.target.value as DishType | '')}
-              className="border border-gray-300 rounded-md px-3 py-2 text-sm"
-            >
-              <option value="">所有类型</option>
-              {DISH_TYPES.map(t => <option key={t} value={t}>{DISH_TYPE_LABELS[t]}</option>)}
-            </select>
-            <select
-              value={difficulty}
-              onChange={e => setDifficulty(e.target.value as Difficulty | '')}
-              className="border border-gray-300 rounded-md px-3 py-2 text-sm"
-            >
-              <option value="">所有难度</option>
-              {DIFFICULTIES.map(d => <option key={d} value={d}>{DIFFICULTY_LABELS[d]}</option>)}
-            </select>
-          </div>
-        </div>
-
-        {error && <div className="bg-red-50 text-red-600 rounded-md p-3 mb-4 text-sm">{error}</div>}
-
-        {loading ? (
-          <div className="text-center text-gray-500 py-8">加载中...</div>
-        ) : recipes.length === 0 ? (
-          <div className="text-center text-gray-500 py-8">
-            <p>还没有菜谱</p>
-            <Link to="/recipes/new" className="text-primary-600 hover:underline">创建第一个菜谱 →</Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {recipes.map(r => <RecipeCard key={r.id} recipe={r} />)}
-          </div>
-        )}
+    <div className="px-4 py-6 max-w-4xl mx-auto">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-primary-800">菜谱库 ({total})</h1>
+        <Link
+          to="/recipes/new"
+          className="bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors"
+        >+ 新建菜谱</Link>
       </div>
+
+      <div className="bg-primary-50 rounded-xl p-4 mb-6 space-y-3">
+        <input
+          type="text"
+          placeholder="搜索菜名..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="w-full bg-white rounded-xl px-4 py-3 text-sm text-primary-800 placeholder-primary-400 outline-none focus:ring-2 focus:ring-[#0071e3]/30 transition-all"
+        />
+        <div className="grid grid-cols-2 gap-3">
+          <select
+            value={dishType}
+            onChange={e => setDishType(e.target.value as DishType | '')}
+            className="bg-white rounded-xl px-4 py-3 text-sm text-primary-700 outline-none focus:ring-2 focus:ring-[#0071e3]/30 transition-all"
+          >
+            <option value="">所有类型</option>
+            {DISH_TYPES.map(t => <option key={t} value={t}>{DISH_TYPE_LABELS[t]}</option>)}
+          </select>
+          <select
+            value={difficulty}
+            onChange={e => setDifficulty(e.target.value as Difficulty | '')}
+            className="bg-white rounded-xl px-4 py-3 text-sm text-primary-700 outline-none focus:ring-2 focus:ring-[#0071e3]/30 transition-all"
+          >
+            <option value="">所有难度</option>
+            {DIFFICULTIES.map(d => <option key={d} value={d}>{DIFFICULTY_LABELS[d]}</option>)}
+          </select>
+        </div>
+      </div>
+
+      {error && <div className="bg-red-50 text-red-600 rounded-xl p-3 mb-4 text-sm">{error}</div>}
+
+      {loading ? (
+        <div className="text-center text-primary-400 py-8">加载中...</div>
+      ) : recipes.length === 0 ? (
+        <div className="text-center text-primary-400 py-16">
+          <p>还没有菜谱</p>
+          <Link to="/recipes/new" className="text-[#0071e3] hover:underline">创建第一个菜谱 →</Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {recipes.map(r => <RecipeCard key={r.id} recipe={r} />)}
+        </div>
+      )}
     </div>
   );
 }
