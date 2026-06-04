@@ -18,8 +18,17 @@ export default function HomePage() {
   const [menu, setMenu] = useState<Menu | null>(null);
   const [shoppingItems, setShoppingItems] = useState<ShoppingListType['items']>([]);
   const showToast = useUIStore((s) => s.showToast);
+  const homeMenu = useUIStore((s) => s.homeMenu);
+  const homeShoppingItems = useUIStore((s) => s.homeShoppingItems);
+  const setHomeMenu = useUIStore((s) => s.setHomeMenu);
 
   useEffect(() => {
+    if (homeMenu) {
+      setMenu(homeMenu);
+      setShoppingItems(homeShoppingItems);
+      setState('success');
+      return;
+    }
     let cancelled = false;
     setState('loading');
     menusApi.list().then((items) => {
@@ -36,6 +45,7 @@ export default function HomePage() {
           if (cancelled) return;
           setMenu(menuData);
           setShoppingItems(listData.items);
+          setHomeMenu(menuData, listData.items);
           setState('success');
         });
       }
@@ -64,6 +74,7 @@ export default function HomePage() {
       const listData = await menusApi.shoppingList(res.menu.id);
       setMenu(fullMenu);
       setShoppingItems(listData.items);
+      setHomeMenu(fullMenu, listData.items);
       setState('success');
       if (res.warnings && res.warnings.length > 0) {
         showToast(res.warnings.join('；'), 'info');
