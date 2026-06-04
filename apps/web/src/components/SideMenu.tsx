@@ -8,6 +8,7 @@ const menuItems = [
   { label: '菜单历史', path: '/menus' },
   { label: '菜单配置', path: '/menu-configs' },
   { label: '基础调料', path: '/pantry' },
+  { label: 'Bug 反馈', path: '/bug-reports' },
 ];
 
 export default function SideMenu() {

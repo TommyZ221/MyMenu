@@ -8,7 +8,7 @@ import { seedDefaults } from '../seed/default-data';
 
 export interface AuthResult {
   accessToken: string;
-  user: { id: string; username: string };
+  user: { id: string; username: string; role: string };
 }
 
 @Injectable()
@@ -26,9 +26,9 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const user = await this.prisma.user.create({
       data: { username: dto.username, passwordHash },
-      select: { id: true, username: true },
+      select: { id: true, username: true, role: true },
     });
-    const accessToken = await this.signToken(user.id, user.username);
+    const accessToken = await this.signToken(user.id, user.username, user.role);
     try { await seedDefaults(this.prisma, user.id); } catch { console.warn('Failed to seed defaults for user', user.id); }
     return { accessToken, user };
   }
@@ -42,15 +42,15 @@ export class AuthService {
     if (!valid) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    const accessToken = await this.signToken(user.id, user.username);
+    const accessToken = await this.signToken(user.id, user.username, user.role);
     try { await seedDefaults(this.prisma, user.id); } catch { console.warn('Failed to seed defaults for user', user.id); }
     return {
       accessToken,
-      user: { id: user.id, username: user.username },
+      user: { id: user.id, username: user.username, role: user.role },
     };
   }
 
-  private signToken(userId: string, username: string): Promise<string> {
-    return this.jwt.signAsync({ sub: userId, username });
+  private signToken(userId: string, username: string, role: string): Promise<string> {
+    return this.jwt.signAsync({ sub: userId, username, role });
   }
 }

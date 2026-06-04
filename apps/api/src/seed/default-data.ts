@@ -1,5 +1,6 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { DishType, Difficulty } from '@prisma/client';
+import * as bcrypt from 'bcryptjs';
 
 const DEFAULT_INGREDIENTS = [
   { name: '鸡蛋', category: '其他', defaultUnit: '个' },
@@ -135,4 +136,12 @@ export async function seedDefaults(prisma: PrismaService, userId: string) {
       });
     }
   });
+
+  const adminUser = await prisma.user.findUnique({ where: { username: 'admin' } });
+  if (!adminUser) {
+    const hash = await bcrypt.hash('changeme', 10);
+    await prisma.user.create({
+      data: { username: 'admin', passwordHash: hash, role: 'ADMIN' },
+    });
+  }
 }

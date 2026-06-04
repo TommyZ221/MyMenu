@@ -16,3 +16,5 @@ apps/api/prisma/migrations/dev.db*
 docker-compose.override.yml
 .env.prod
 .gstack/
+uploads/
+.superpowers/

@@ -6,6 +6,7 @@ import { useUIStore } from './ui.store';
 export interface User {
   id: string;
   username: string;
+  role?: string;
 }
 
 interface AuthState {

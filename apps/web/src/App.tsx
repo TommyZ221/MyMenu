@@ -15,6 +15,7 @@ import MenuDetailPage from './pages/MenuDetailPage';
 import PantryPage from './pages/PantryPage';
 import IngredientsPage from './pages/IngredientsPage';
 import HomePage from './pages/HomePage';
+import BugReportsPage from './pages/BugReportsPage';
 
 function App() {
   const init = useAuthStore((s) => s.init);
@@ -35,6 +36,7 @@ function App() {
         <Route path="/menus/:id" element={<ProtectedRoute><MenuDetailPage /></ProtectedRoute>} />
         <Route path="/pantry" element={<ProtectedRoute><PantryPage /></ProtectedRoute>} />
         <Route path="/ingredients" element={<ProtectedRoute><IngredientsPage /></ProtectedRoute>} />
+        <Route path="/bug-reports" element={<ProtectedRoute><BugReportsPage /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
