@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateIngredientDto } from './dto/create-ingredient.dto';
 import { UpdateIngredientDto } from './dto/update-ingredient.dto';
@@ -36,6 +36,10 @@ export class IngredientsService {
 
   async remove(id: string) {
     await this.findOne(id);
+    const refs = await this.prisma.recipeIngredient.count({ where: { ingredientId: id } });
+    if (refs > 0) {
+      throw new BadRequestException(`该食材被 ${refs} 个菜谱引用，无法删除`);
+    }
     await this.prisma.ingredient.delete({ where: { id } });
   }
 }
