@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { useUIStore } from '../stores/ui.store';
 
 const menuItems = [
+  { label: '首页', path: '/' },
+  { label: '食材库', path: '/ingredients' },
   { label: '菜谱库', path: '/recipes' },
   { label: '菜单历史', path: '/menus' },
   { label: '菜单配置', path: '/menu-configs' },
