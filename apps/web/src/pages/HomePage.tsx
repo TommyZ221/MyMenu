@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Menu, ShoppingList as ShoppingListType } from '@mymenu/shared-types';
+import type { Menu, MenuConfig, ShoppingList as ShoppingListType } from '@mymenu/shared-types';
 import { menusApi } from '../lib/menus.api';
 import { menuConfigsApi } from '../lib/menu-configs.api';
 import { useUIStore } from '../stores/ui.store';
 import HeroButton from '../components/HeroButton';
 import TodayMenu from '../components/TodayMenu';
+import ConfigSelector from '../components/ConfigSelector';
+import ConfigFormModal from '../components/ConfigFormModal';
 
 type PageState = 'initial' | 'loading' | 'success' | 'empty' | 'error';
 
@@ -17,10 +19,15 @@ export default function HomePage() {
   const homeMenu = useUIStore((s) => s.homeMenu);
   const homeShoppingItems = useUIStore((s) => s.homeShoppingItems);
   const setHomeMenu = useUIStore((s) => s.setHomeMenu);
+  const homeConfigId = useUIStore((s) => s.homeConfigId);
+  const setHomeConfigId = useUIStore((s) => s.setHomeConfigId);
 
   const [state, setState] = useState<PageState>(homeMenu ? 'success' : 'initial');
   const [menu, setMenu] = useState<Menu | null>(homeMenu);
   const [shoppingItems, setShoppingItems] = useState<ShoppingListType['items']>(homeShoppingItems);
+  const [configs, setConfigs] = useState<MenuConfig[]>([]);
+  const [configsLoading, setConfigsLoading] = useState(true);
+  const [configModal, setConfigModal] = useState<MenuConfig | null | 'new'>(null);
   const showToast = useUIStore((s) => s.showToast);
 
   useEffect(() => {
@@ -52,17 +59,28 @@ export default function HomePage() {
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    menuConfigsApi.list().then((items) => {
+      setConfigs(items);
+      setConfigsLoading(false);
+      if (!homeConfigId) {
+        const def = items.find((c) => c.isDefault) || items[0];
+        if (def) setHomeConfigId(def.id);
+      }
+    }).catch(() => {
+      setConfigsLoading(false);
+    });
+  }, []);
+
   async function handleGenerate() {
     setState('loading');
     try {
-      const configs = await menuConfigsApi.list();
-      const defaultCfg = configs.find((c) => c.isDefault) || configs[0];
-      if (!defaultCfg) {
+      if (!homeConfigId) {
         setState('error');
         return;
       }
       const res = await menusApi.generate({
-        configId: defaultCfg.id,
+        configId: homeConfigId,
         startDate: today(),
         endDate: today(),
       });
@@ -84,9 +102,9 @@ export default function HomePage() {
   return (
     <div className="flex flex-col items-center pt-16 md:pt-24 px-4">
       <h1 className="text-[40px] md:text-[48px] font-bold text-primary-800 leading-tight text-center">
-        今天吃什么？
+        今天吃什么
       </h1>
-      <p className="text-primary-400 mt-2 mb-8 text-center text-[17px]">
+      <p className="text-primary-400 mt-2 mb-6 text-center text-[17px]">
         让 MyMenu 帮你决定
       </p>
 
@@ -95,6 +113,17 @@ export default function HomePage() {
           还没有菜单配置，请先<Link to="/menu-configs" className="text-[#0071e3] hover:underline">创建一个</Link>
         </p>
       )}
+
+      <div className="mb-6 w-full max-w-lg">
+        <ConfigSelector
+          configs={configs}
+          selectedId={homeConfigId}
+          onSelect={setHomeConfigId}
+          onEdit={(cfg) => setConfigModal(cfg)}
+          onCreate={() => setConfigModal('new')}
+          loading={configsLoading}
+        />
+      </div>
 
       <HeroButton
         onClick={handleGenerate}
@@ -121,6 +150,21 @@ export default function HomePage() {
         >
           查看完整周菜单 →
         </Link>
+      )}
+
+      {configModal && (
+        <ConfigFormModal
+          initial={configModal === 'new' ? null : configModal}
+          onClose={() => setConfigModal(null)}
+          onSaved={async () => {
+            const items = await menuConfigsApi.list();
+            setConfigs(items);
+            if (configModal === 'new') {
+              const newest = items[0];
+              if (newest) setHomeConfigId(newest.id);
+            }
+          }}
+        />
       )}
     </div>
   );
