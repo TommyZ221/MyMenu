@@ -60,8 +60,9 @@ export default function HomePage() {
         startDate: today(),
         endDate: today(),
       });
+      const fullMenu = await menusApi.get(res.menu.id);
       const listData = await menusApi.shoppingList(res.menu.id);
-      setMenu(res.menu);
+      setMenu(fullMenu);
       setShoppingItems(listData.items);
       setState('success');
       if (res.warnings && res.warnings.length > 0) {
