@@ -8,11 +8,21 @@ import HeroButton from '../components/HeroButton';
 import TodayMenu from '../components/TodayMenu';
 import ConfigSelector from '../components/ConfigSelector';
 import ConfigFormModal from '../components/ConfigFormModal';
+import DatePicker from '../components/DatePicker';
 
 type PageState = 'initial' | 'loading' | 'success' | 'empty' | 'error';
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+function dateLabel(range: { start: string; end: string }): string {
+  const fmt = (iso: string) => {
+    const d = new Date(parseInt(iso.slice(0, 4)), parseInt(iso.slice(5, 7)) - 1, parseInt(iso.slice(8, 10)));
+    return `${d.getMonth() + 1}月${d.getDate()}日`;
+  };
+  if (range.start === range.end) return fmt(range.start);
+  return `${fmt(range.start)} → ${fmt(range.end)}`;
 }
 
 export default function HomePage() {
@@ -21,6 +31,8 @@ export default function HomePage() {
   const setHomeMenu = useUIStore((s) => s.setHomeMenu);
   const homeConfigId = useUIStore((s) => s.homeConfigId);
   const setHomeConfigId = useUIStore((s) => s.setHomeConfigId);
+  const homeDateRange = useUIStore((s) => s.homeDateRange);
+  const setHomeDateRange = useUIStore((s) => s.setHomeDateRange);
 
   const [state, setState] = useState<PageState>(homeMenu ? 'success' : 'initial');
   const [menu, setMenu] = useState<Menu | null>(homeMenu);
@@ -28,6 +40,7 @@ export default function HomePage() {
   const [configs, setConfigs] = useState<MenuConfig[]>([]);
   const [configsLoading, setConfigsLoading] = useState(true);
   const [configModal, setConfigModal] = useState<MenuConfig | null | 'new'>(null);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
   const showToast = useUIStore((s) => s.showToast);
 
   useEffect(() => {
@@ -81,8 +94,8 @@ export default function HomePage() {
       }
       const res = await menusApi.generate({
         configId: homeConfigId,
-        startDate: today(),
-        endDate: today(),
+        startDate: homeDateRange.start,
+        endDate: homeDateRange.end,
       });
       const fullMenu = await menusApi.get(res.menu.id);
       const listData = await menusApi.shoppingList(res.menu.id);
@@ -101,9 +114,33 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col items-center pt-16 md:pt-24 px-4">
-      <h1 className="text-[40px] md:text-[48px] font-bold text-primary-800 leading-tight text-center">
-        今天吃什么
-      </h1>
+      <div className="relative text-center">
+        <h1 className="text-[40px] md:text-[48px] font-bold text-primary-800 leading-tight">
+          <button
+            type="button"
+            onClick={() => setDatePickerOpen(!datePickerOpen)}
+            className="text-[#0071e3] hover:underline underline-offset-4 decoration-2 transition-all"
+          >
+            {homeDateRange.start === homeDateRange.end && homeDateRange.start === today() ? '今天' : dateLabel(homeDateRange)}
+          </button>
+          <span className="text-primary-800"> 吃什么</span>
+        </h1>
+
+        {datePickerOpen && (
+          <>
+            <div className="fixed inset-0 z-40" onClick={() => setDatePickerOpen(false)} />
+            <div className="absolute z-50 left-1/2 -translate-x-1/2 mt-2" style={{ top: '100%' }}>
+              <DatePicker
+                value={homeDateRange}
+                onChange={(range) => {
+                  setHomeDateRange(range);
+                  setDatePickerOpen(false);
+                }}
+              />
+            </div>
+          </>
+        )}
+      </div>
       <p className="text-primary-400 mt-2 mb-6 text-center text-[17px]">
         让 MyMenu 帮你决定
       </p>
