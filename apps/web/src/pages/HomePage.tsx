@@ -13,12 +13,13 @@ import DatePicker from '../components/DatePicker';
 type PageState = 'initial' | 'loading' | 'success' | 'empty' | 'error';
 
 function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function dateLabel(range: { start: string; end: string }): string {
   const fmt = (iso: string) => {
-    const d = new Date(parseInt(iso.slice(0, 4)), parseInt(iso.slice(5, 7)) - 1, parseInt(iso.slice(8, 10)));
+    const d = new Date(iso + 'T00:00:00');
     return `${d.getMonth() + 1}月${d.getDate()}日`;
   };
   if (range.start === range.end) return fmt(range.start);
@@ -128,7 +129,7 @@ export default function HomePage() {
 
         {datePickerOpen && (
           <>
-            <div className="fixed inset-0 z-40" onClick={() => setDatePickerOpen(false)} />
+            <div className="fixed inset-0 z-40" onClick={() => setDatePickerOpen(false)} aria-hidden="true" />
             <div className="absolute z-50 left-1/2 -translate-x-1/2 mt-2" style={{ top: '100%' }}>
               <DatePicker
                 value={homeDateRange}
