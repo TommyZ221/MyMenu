@@ -26,11 +26,13 @@ function firstDayOfMonth(year: number, month: number): number {
   return (d.getDay() + 6) % 7;
 }
 
+const now = new Date();
+const todayISOStr = formatISO(now.getFullYear(), now.getMonth(), now.getDate());
+
 export default function DatePicker({ value, onChange }: DatePickerProps) {
-  const today = formatISO(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
   const [viewDate, setViewDate] = useState(() => {
-    if (value.start === value.end && value.start === today) {
-      return { year: new Date().getFullYear(), month: new Date().getMonth() };
+    if (value.start === value.end && value.start === todayISOStr) {
+      return { year: now.getFullYear(), month: now.getMonth() };
     }
     const d = parseDate(value.start);
     return { year: d.getFullYear(), month: d.getMonth() };
@@ -58,7 +60,7 @@ export default function DatePicker({ value, onChange }: DatePickerProps) {
   function handleDayClick(day: number) {
     const clicked = formatISO(year, month, day);
     if (value.start === value.end && clicked === value.start) {
-      onChange({ start: today, end: today });
+      onChange({ start: todayISOStr, end: todayISOStr });
       return;
     }
     if (selecting === 'start' || clicked < value.start) {
@@ -80,7 +82,7 @@ export default function DatePicker({ value, onChange }: DatePickerProps) {
     else setViewDate({ year, month: month + 1 });
   }
 
-  const parsedToday = parseDate(today);
+  const parsedToday = parseDate(todayISOStr);
 
   return (
     <div className="bg-white rounded-xl shadow-lg border border-primary-100 p-4 w-[280px]">
@@ -89,6 +91,7 @@ export default function DatePicker({ value, onChange }: DatePickerProps) {
           type="button"
           onClick={prevMonth}
           className="w-7 h-7 flex items-center justify-center rounded-full text-primary-400 hover:text-[#0071e3] hover:bg-primary-50 transition-all"
+          aria-label="上个月"
         >
           ‹
         </button>
@@ -97,6 +100,7 @@ export default function DatePicker({ value, onChange }: DatePickerProps) {
           type="button"
           onClick={nextMonth}
           className="w-7 h-7 flex items-center justify-center rounded-full text-primary-400 hover:text-[#0071e3] hover:bg-primary-50 transition-all"
+          aria-label="下个月"
         >
           ›
         </button>
