@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { DISH_TYPE_LABELS } from '@mymenu/shared-types';
 import type { Menu, MenuItem, DishType } from '@mymenu/shared-types';
 import ShoppingList from './ShoppingList';
@@ -45,12 +46,13 @@ export default function TodayMenu({ menu, shoppingItems }: TodayMenuProps) {
             {mealTypeLabel(mealType)}
           </h3>
           <div className="space-y-2">
-            {items
+              {items
               .sort((a, b) => a.position - b.position)
               .map((item) => (
-                <div
+                <Link
                   key={item.id}
-                  className="bg-primary-50 rounded-xl px-4 py-3 flex items-center justify-between"
+                  to={`/recipes/${item.recipe.id}`}
+                  className="block bg-primary-50 rounded-xl px-4 py-3 flex items-center justify-between hover:bg-primary-100 transition-colors"
                 >
                   <div>
                     <span className="text-[15px] text-primary-800 font-medium">{item.recipe.name}</span>
@@ -59,7 +61,7 @@ export default function TodayMenu({ menu, shoppingItems }: TodayMenuProps) {
                   <span className="text-xs text-primary-400 bg-white rounded-full px-2.5 py-0.5">
                     {DISH_TYPE_LABELS[item.dishType as DishType]}
                   </span>
-                </div>
+                </Link>
               ))}
           </div>
         </div>
