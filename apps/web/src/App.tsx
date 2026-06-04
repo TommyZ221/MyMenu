@@ -13,6 +13,7 @@ import GenerateMenuPage from './pages/GenerateMenuPage';
 import MenusPage from './pages/MenusPage';
 import MenuDetailPage from './pages/MenuDetailPage';
 import PantryPage from './pages/PantryPage';
+import IngredientsPage from './pages/IngredientsPage';
 import HomePage from './pages/HomePage';
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
         <Route path="/menus/new" element={<ProtectedRoute><GenerateMenuPage /></ProtectedRoute>} />
         <Route path="/menus/:id" element={<ProtectedRoute><MenuDetailPage /></ProtectedRoute>} />
         <Route path="/pantry" element={<ProtectedRoute><PantryPage /></ProtectedRoute>} />
+        <Route path="/ingredients" element={<ProtectedRoute><IngredientsPage /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
