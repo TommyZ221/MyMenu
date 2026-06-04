@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
 import { useUIStore } from '../stores/ui.store';
 import SideMenu from './SideMenu';
@@ -44,7 +44,7 @@ export default function Layout() {
                 <path d="M2.5 5h15M2.5 10h15M2.5 15h15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
             </button>
-            <a href="/" className="text-[15px] font-semibold text-primary-800 no-underline">MyMenu</a>
+            <Link to="/" className="text-[15px] font-semibold text-primary-800 no-underline">MyMenu</Link>
           </div>
 
           <div className="flex items-center gap-2 text-sm">

@@ -14,21 +14,17 @@ function today(): string {
 }
 
 export default function HomePage() {
-  const [state, setState] = useState<PageState>('initial');
-  const [menu, setMenu] = useState<Menu | null>(null);
-  const [shoppingItems, setShoppingItems] = useState<ShoppingListType['items']>([]);
-  const showToast = useUIStore((s) => s.showToast);
   const homeMenu = useUIStore((s) => s.homeMenu);
   const homeShoppingItems = useUIStore((s) => s.homeShoppingItems);
   const setHomeMenu = useUIStore((s) => s.setHomeMenu);
 
+  const [state, setState] = useState<PageState>(homeMenu ? 'success' : 'initial');
+  const [menu, setMenu] = useState<Menu | null>(homeMenu);
+  const [shoppingItems, setShoppingItems] = useState<ShoppingListType['items']>(homeShoppingItems);
+  const showToast = useUIStore((s) => s.showToast);
+
   useEffect(() => {
-    if (homeMenu) {
-      setMenu(homeMenu);
-      setShoppingItems(homeShoppingItems);
-      setState('success');
-      return;
-    }
+    if (homeMenu) return;
     let cancelled = false;
     setState('loading');
     menusApi.list().then((items) => {
