@@ -37,38 +37,51 @@ export default function DatePicker({ value, onChange }: DatePickerProps) {
     const d = parseDate(value.start);
     return { year: d.getFullYear(), month: d.getMonth() };
   });
-  const [selecting, setSelecting] = useState<'start' | 'end'>('start');
+  const [pendingStart, setPendingStart] = useState<string | null>(null);
 
   const { year, month } = viewDate;
   const totalDays = daysInMonth(year, month);
   const startDow = firstDayOfMonth(year, month);
 
+  // During range selection: use pendingStart as start, no end yet.
+  // After complete selection: use value.
+  const isSelecting = pendingStart !== null;
+  const visualStart = pendingStart ?? value.start;
+  const visualEnd = isSelecting ? visualStart : value.end;
+  const isRange = !isSelecting && value.start !== value.end;
+
   function inRange(day: number): boolean {
     const d = formatISO(year, month, day);
-    if (value.start === value.end) return d === value.start;
-    return d >= value.start && d <= value.end;
+    return d >= visualStart && d <= visualEnd;
   }
 
-  function isStart(day: number): boolean {
-    return formatISO(year, month, day) === value.start;
+  function isRangeStart(day: number): boolean {
+    return formatISO(year, month, day) === visualStart;
   }
 
-  function isEnd(day: number): boolean {
+  function isRangeEnd(day: number): boolean {
+    if (isSelecting) return false;
     return formatISO(year, month, day) === value.end;
   }
 
   function handleDayClick(day: number) {
     const clicked = formatISO(year, month, day);
-    if (value.start === value.end && clicked === value.start) {
+
+    // Not selecting yet and clicked the current selected single day → reset
+    if (!isSelecting && value.start === value.end && clicked === value.start) {
       onChange({ start: todayISOStr, end: todayISOStr });
       return;
     }
-    if (selecting === 'start' || clicked < value.start) {
-      onChange({ start: clicked, end: clicked });
-      setSelecting('end');
+
+    if (!isSelecting) {
+      // First click — start a range selection (don't call onChange yet)
+      setPendingStart(clicked);
     } else {
-      onChange({ start: value.start, end: clicked });
-      setSelecting('start');
+      // Second click — complete the range
+      const start = clicked < pendingStart! ? clicked : pendingStart!;
+      const end = clicked < pendingStart! ? pendingStart! : clicked;
+      onChange({ start, end });
+      setPendingStart(null);
     }
   }
 
@@ -119,9 +132,9 @@ export default function DatePicker({ value, onChange }: DatePickerProps) {
         {Array.from({ length: totalDays }).map((_, i) => {
           const day = i + 1;
           const selected = inRange(day);
-          const rangeStart = isStart(day);
-          const rangeEnd = isEnd(day);
-          const isSingle = value.start === value.end;
+          const rangeStart = isRangeStart(day);
+          const rangeEnd = isRangeEnd(day);
+          const isMiddleSelected = selected && !rangeStart && !rangeEnd && isRange;
           const isToday = year === parsedToday.getFullYear() && month === parsedToday.getMonth() && day === parsedToday.getDate();
 
           return (
@@ -131,7 +144,7 @@ export default function DatePicker({ value, onChange }: DatePickerProps) {
               onClick={() => handleDayClick(day)}
               className={`
                 w-full aspect-square flex items-center justify-center text-sm rounded-full transition-all
-                ${selected && !rangeStart && !rangeEnd && !isSingle ? 'bg-[rgba(0,113,227,0.1)]' : ''}
+                ${isMiddleSelected ? 'bg-[rgba(0,113,227,0.1)]' : ''}
                 ${rangeStart || rangeEnd ? 'bg-[#0071e3] text-white font-medium' : ''}
                 ${!selected ? 'text-primary-800 hover:bg-primary-50' : ''}
                 ${isToday && !selected ? 'text-[#0071e3] font-medium' : ''}
@@ -144,7 +157,9 @@ export default function DatePicker({ value, onChange }: DatePickerProps) {
       </div>
 
       <div className="mt-3 pt-3 border-t border-primary-100 text-center text-xs text-primary-400">
-        {value.start === value.end ? (
+        {isSelecting ? (
+          `${parseDate(pendingStart!).getMonth() + 1}月${parseDate(pendingStart!).getDate()}日 → ?`
+        ) : value.start === value.end ? (
           `${parseDate(value.start).getMonth() + 1}月${parseDate(value.start).getDate()}日`
         ) : (
           <>
