@@ -31,7 +31,9 @@ interface UIState {
   clearHomeMenu: () => void;
 }
 
-const today = new Date().toISOString().slice(0, 10);
+function todayISO(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 let toastCounter = 0;
 
@@ -43,7 +45,7 @@ export const useUIStore = create<UIState>()(
       homeConfigId: null,
       homeMenu: null,
       homeShoppingItems: [],
-      homeDateRange: { start: today, end: today },
+      homeDateRange: { start: todayISO(), end: todayISO() },
 
       openSideMenu: () => set({ sideMenuOpen: true }),
       closeSideMenu: () => set({ sideMenuOpen: false }),
@@ -62,7 +64,7 @@ export const useUIStore = create<UIState>()(
       setHomeConfigId: (id) => set({ homeConfigId: id }),
       setHomeMenu: (menu, items) => set({ homeMenu: menu, homeShoppingItems: items }),
       setHomeDateRange: (range) => set({ homeDateRange: range }),
-      clearHomeMenu: () => set({ homeMenu: null, homeShoppingItems: [], homeConfigId: null, homeDateRange: { start: today, end: today } }),
+      clearHomeMenu: () => set({ homeMenu: null, homeShoppingItems: [], homeConfigId: null, homeDateRange: { start: todayISO(), end: todayISO() } }),
     }),
     {
       name: 'mymenu-ui',
