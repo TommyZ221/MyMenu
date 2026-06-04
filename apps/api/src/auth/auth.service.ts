@@ -4,6 +4,7 @@ import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { seedDefaults } from '../seed/default-data';
 
 export interface AuthResult {
   accessToken: string;
@@ -28,6 +29,7 @@ export class AuthService {
       select: { id: true, username: true },
     });
     const accessToken = await this.signToken(user.id, user.username);
+    try { await seedDefaults(this.prisma, user.id); } catch { console.warn('Failed to seed defaults for user', user.id); }
     return { accessToken, user };
   }
 
