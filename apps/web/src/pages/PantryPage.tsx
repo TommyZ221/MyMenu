@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Ingredient } from '@mymenu/shared-types';
 import { ingredientsApi } from '../lib/ingredients.api';
 import { pantryApi, PantryItem } from '../lib/pantry.api';
@@ -123,6 +124,11 @@ export default function PantryPage() {
             ))}
           </div>
         )}
+      </div>
+      <div className="mt-4 text-center">
+        <Link to="/ingredients" className="text-sm text-[#0071e3] hover:underline">
+          没有想要的食材？去食材库新增 →
+        </Link>
       </div>
     </div>
   );
