@@ -2,6 +2,11 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Menu, ShoppingList as ShoppingListType } from '@mymenu/shared-types';
 
+interface HomeDateRange {
+  start: string;
+  end: string;
+}
+
 export interface Toast {
   id: string;
   message: string;
@@ -14,6 +19,7 @@ interface UIState {
   homeConfigId: string | null;
   homeMenu: Menu | null;
   homeShoppingItems: ShoppingListType['items'];
+  homeDateRange: HomeDateRange;
   openSideMenu: () => void;
   closeSideMenu: () => void;
   toggleSideMenu: () => void;
@@ -21,8 +27,11 @@ interface UIState {
   dismissToast: (id: string) => void;
   setHomeConfigId: (id: string | null) => void;
   setHomeMenu: (menu: Menu | null, items: ShoppingListType['items']) => void;
+  setHomeDateRange: (range: HomeDateRange) => void;
   clearHomeMenu: () => void;
 }
+
+const today = new Date().toISOString().slice(0, 10);
 
 let toastCounter = 0;
 
@@ -34,6 +43,7 @@ export const useUIStore = create<UIState>()(
       homeConfigId: null,
       homeMenu: null,
       homeShoppingItems: [],
+      homeDateRange: { start: today, end: today },
 
       openSideMenu: () => set({ sideMenuOpen: true }),
       closeSideMenu: () => set({ sideMenuOpen: false }),
@@ -51,7 +61,8 @@ export const useUIStore = create<UIState>()(
 
       setHomeConfigId: (id) => set({ homeConfigId: id }),
       setHomeMenu: (menu, items) => set({ homeMenu: menu, homeShoppingItems: items }),
-      clearHomeMenu: () => set({ homeMenu: null, homeShoppingItems: [], homeConfigId: null }),
+      setHomeDateRange: (range) => set({ homeDateRange: range }),
+      clearHomeMenu: () => set({ homeMenu: null, homeShoppingItems: [], homeConfigId: null, homeDateRange: { start: today, end: today } }),
     }),
     {
       name: 'mymenu-ui',
@@ -59,6 +70,7 @@ export const useUIStore = create<UIState>()(
         homeConfigId: state.homeConfigId,
         homeMenu: state.homeMenu,
         homeShoppingItems: state.homeShoppingItems,
+        homeDateRange: state.homeDateRange,
       }),
     }
   )
