@@ -10,7 +10,7 @@ export default function IngredientsPage() {
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [formName, setFormName] = useState('');
-  const [formCategory, setFormCategory] = useState(INGREDIENT_CATEGORIES[0]);
+  const [formCategory, setFormCategory] = useState<string>(INGREDIENT_CATEGORIES[0]);
   const [formUnit, setFormUnit] = useState('g');
   const [saving, setSaving] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
