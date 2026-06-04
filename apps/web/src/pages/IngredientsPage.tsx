@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { INGREDIENT_CATEGORIES } from '@mymenu/shared-types';
 import type { Ingredient } from '@mymenu/shared-types';
 import { ingredientsApi } from '../lib/ingredients.api';
@@ -16,16 +16,16 @@ export default function IngredientsPage() {
   const [editId, setEditId] = useState<string | null>(null);
   const showToast = useUIStore(s => s.showToast);
 
-  let cancelled = false;
+  const cancelledRef = useRef(false);
   function load() {
     setLoading(true);
     ingredientsApi.list().then(items => {
-      if (!cancelled) setIngredients(items);
+      if (!cancelledRef.current) setIngredients(items);
     }).finally(() => {
-      if (!cancelled) setLoading(false);
+      if (!cancelledRef.current) setLoading(false);
     });
   }
-  useEffect(() => { cancelled = false; load(); return () => { cancelled = true; }; }, []);
+  useEffect(() => { cancelledRef.current = false; load(); return () => { cancelledRef.current = true; }; }, []);
 
   const filtered = ingredients.filter(ing =>
     !search.trim() || ing.name.includes(search.trim())
