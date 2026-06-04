@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { api, setAuthToken, ApiClientError } from '../lib/api';
 import { storage } from '../lib/storage';
+import { useUIStore } from './ui.store';
 
 export interface User {
   id: string;
@@ -27,6 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   async login(username, password) {
     set({ loading: true, error: null });
     try {
+      useUIStore.getState().clearHomeMenu();
       const data = await api.post<{ accessToken: string; user: User }>('/auth/login', { username, password });
       storage.setToken(data.accessToken);
       setAuthToken(data.accessToken);
@@ -41,6 +43,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   async register(username, password) {
     set({ loading: true, error: null });
     try {
+      useUIStore.getState().clearHomeMenu();
       const data = await api.post<{ accessToken: string; user: User }>('/auth/register', { username, password });
       storage.setToken(data.accessToken);
       setAuthToken(data.accessToken);
@@ -53,6 +56,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout() {
+    useUIStore.getState().clearHomeMenu();
     storage.clearToken();
     setAuthToken(null);
     set({ user: null });

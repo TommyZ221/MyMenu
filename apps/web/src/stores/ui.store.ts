@@ -51,7 +51,7 @@ export const useUIStore = create<UIState>()(
 
       setHomeConfigId: (id) => set({ homeConfigId: id }),
       setHomeMenu: (menu, items) => set({ homeMenu: menu, homeShoppingItems: items }),
-      clearHomeMenu: () => set({ homeMenu: null, homeShoppingItems: [] }),
+      clearHomeMenu: () => set({ homeMenu: null, homeShoppingItems: [], homeConfigId: null }),
     }),
     {
       name: 'mymenu-ui',
