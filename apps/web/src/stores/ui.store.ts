@@ -11,6 +11,7 @@ export interface Toast {
 interface UIState {
   sideMenuOpen: boolean;
   toasts: Toast[];
+  homeConfigId: string | null;
   homeMenu: Menu | null;
   homeShoppingItems: ShoppingListType['items'];
   openSideMenu: () => void;
@@ -18,6 +19,7 @@ interface UIState {
   toggleSideMenu: () => void;
   showToast: (message: string, type?: Toast['type']) => void;
   dismissToast: (id: string) => void;
+  setHomeConfigId: (id: string | null) => void;
   setHomeMenu: (menu: Menu | null, items: ShoppingListType['items']) => void;
   clearHomeMenu: () => void;
 }
@@ -29,6 +31,7 @@ export const useUIStore = create<UIState>()(
     (set) => ({
       sideMenuOpen: false,
       toasts: [],
+      homeConfigId: null,
       homeMenu: null,
       homeShoppingItems: [],
 
@@ -46,12 +49,14 @@ export const useUIStore = create<UIState>()(
 
       dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
+      setHomeConfigId: (id) => set({ homeConfigId: id }),
       setHomeMenu: (menu, items) => set({ homeMenu: menu, homeShoppingItems: items }),
       clearHomeMenu: () => set({ homeMenu: null, homeShoppingItems: [] }),
     }),
     {
       name: 'mymenu-ui',
       partialize: (state) => ({
+        homeConfigId: state.homeConfigId,
         homeMenu: state.homeMenu,
         homeShoppingItems: state.homeShoppingItems,
       }),
