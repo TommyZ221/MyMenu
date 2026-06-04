@@ -43,6 +43,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
     const accessToken = await this.signToken(user.id, user.username);
+    try { await seedDefaults(this.prisma, user.id); } catch { console.warn('Failed to seed defaults for user', user.id); }
     return {
       accessToken,
       user: { id: user.id, username: user.username },
