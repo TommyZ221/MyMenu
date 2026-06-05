@@ -14,6 +14,7 @@ export default defineConfig({
     port: 5173,
     host: true,
     allowedHosts: true,
+    watch: { usePolling: true },
     proxy: {
       '/api': {
         target: 'http://localhost:3000',
@@ -22,3 +23,4 @@ export default defineConfig({
     },
   },
 });
+
