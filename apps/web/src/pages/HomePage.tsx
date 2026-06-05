@@ -178,7 +178,10 @@ export default function HomePage() {
       )}
 
       {menu && state === 'success' && (
-        <TodayMenu menu={menu} shoppingItems={shoppingItems} />
+        <TodayMenu
+          menu={{ ...menu, items: menu.items.filter(i => i.date.substring(0, 10) === today()) }}
+          shoppingItems={shoppingItems}
+        />
       )}
 
       {menu && (
