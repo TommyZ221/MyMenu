@@ -1,4 +1,4 @@
-import { useEffect, lazy } from 'react';
+import { useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { useAuthStore } from './stores/auth.store';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -16,7 +16,7 @@ import PantryPage from './pages/PantryPage';
 import IngredientsPage from './pages/IngredientsPage';
 import HomePage from './pages/HomePage';
 import BugReportsPage from './pages/BugReportsPage';
-const CommunityRecipesPage = lazy(() => import('./pages/CommunityRecipesPage'));
+import CommunityRecipesPage from './pages/CommunityRecipesPage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
 import OAuthCallbackPage from './pages/OAuthCallbackPage';
 
