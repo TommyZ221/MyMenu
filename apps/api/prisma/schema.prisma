@@ -14,11 +14,14 @@ model User {
   role         Role        @default(USER)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
-  recipes      Recipe[]
-  menus        Menu[]
+  recipes           Recipe[]
+  contributedRecipes Recipe[]      @relation("ContributedRecipes")
+  menus             Menu[]
   menuConfigs  MenuConfig[]
   pantryItems  PantryItem[]
   bugReports   BugReport[]
+  likes        RecipeLike[]
+  bookmarks    RecipeBookmark[]
 }
 
 model Ingredient {
@@ -40,13 +43,20 @@ model Recipe {
   difficulty  Difficulty
   durationMin Int
   description String?
-  coverImage  String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ingredients RecipeIngredient[]
-  steps       RecipeStep[]
-  menuItems   MenuItem[]
+  coverImage      String?
+  source          Source             @default(USER)
+  originalRecipeId String?
+  isDefault       Boolean            @default(false)
+  contributedById String?
+  contributedBy   User?              @relation("ContributedRecipes", fields: [contributedById], references: [id], onDelete: SetNull)
+  likes           RecipeLike[]
+  bookmarks       RecipeBookmark[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredients     RecipeIngredient[]
+  steps           RecipeStep[]
+  menuItems       MenuItem[]
 
   @@index([userId, dishType])
   @@index([userId, name])
@@ -184,4 +194,34 @@ enum Difficulty {
 enum MenuStatus {
   ACTIVE
   ARCHIVED
+}
+
+model RecipeLike {
+  id        String   @id @default(cuid())
+  userId    String
+  recipeId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+  @@index([recipeId])
+}
+
+model RecipeBookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  recipeId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+  @@index([recipeId])
+}
+
+enum Source {
+  SYSTEM
+  COMMUNITY
+  USER
 }
