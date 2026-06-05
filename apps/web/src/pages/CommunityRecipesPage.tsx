@@ -63,28 +63,29 @@ export default function CommunityRecipesPage() {
       return () => { cancelled = true; };
     }
 
-    const filter: Record<string, unknown> = {
-      search: debouncedSearch || undefined,
-      dishType: dishType || undefined,
-      difficulty: difficulty || undefined,
-      pageSize: 50,
-    };
-    if (activeTab === 'official') filter.source = 'SYSTEM';
-    if (activeTab === 'community') filter.source = 'COMMUNITY,USER';
-
     recipesApi
-      .listCommunity(filter)
+      .listCommunity({
+        search: debouncedSearch || undefined,
+        dishType: dishType || undefined,
+        difficulty: difficulty || undefined,
+        pageSize: 50,
+      })
       .then(res => {
         if (cancelled) return;
-        setRecipes(res.items);
-        setTotal(res.total);
+        let filtered = res.items;
+        if (activeTab === 'official') filtered = filtered.filter(r => r.source === 'SYSTEM');
+        else if (activeTab === 'community') filtered = filtered.filter(r => r.source === 'COMMUNITY');
+        setRecipes(filtered);
+        setTotal(filtered.length);
       })
       .catch(e => !cancelled && setError(e.message || '加载失败'))
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
   }, [activeTab, debouncedSearch, dishType, difficulty]);
 
-  function handleLike(id: string) {
+  function handleLike(e: React.MouseEvent, id: string) {
+    e.preventDefault();
+    e.stopPropagation();
     recipesApi.toggleLike(id).then(res => {
       setRecipes(prev => prev.map(r =>
         r.id === id ? { ...r, isLiked: res.liked, likeCount: (r.likeCount ?? 0) + (res.liked ? 1 : -1) } : r
@@ -92,7 +93,9 @@ export default function CommunityRecipesPage() {
     }).catch(() => {});
   }
 
-  function handleBookmark(id: string) {
+  function handleBookmark(e: React.MouseEvent, id: string) {
+    e.preventDefault();
+    e.stopPropagation();
     recipesApi.toggleBookmark(id).then(res => {
       setRecipes(prev => prev.map(r =>
         r.id === id ? { ...r, isBookmarked: res.bookmarked, bookmarkCount: (r.bookmarkCount ?? 0) + (res.bookmarked ? 1 : -1) } : r
@@ -100,9 +103,11 @@ export default function CommunityRecipesPage() {
     }).catch(() => {});
   }
 
-  function handleFork(id: string) {
+  function handleFork(e: React.MouseEvent, id: string) {
+    e.preventDefault();
+    e.stopPropagation();
     recipesApi.fork(id).then(() => {
-      alert('已复刻到我的菜谱');
+      setRecipes(prev => prev.filter(r => r.id !== id));
     }).catch(() => {});
   }
 
@@ -182,27 +187,29 @@ export default function CommunityRecipesPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {recipes.map(r => (
-            <div key={r.id} className="relative">
+            <div key={r.id} className="bg-white rounded-lg border border-gray-100 overflow-hidden">
               {r.source && (
-                <span className={`absolute top-2 left-2 z-10 text-xs font-medium rounded-full px-2 py-0.5 ${SOURCE_BADGE[r.source]?.className || ''}`}>
-                  {SOURCE_BADGE[r.source]?.label || r.source}
-                </span>
+                <div className="pt-3 px-4">
+                  <span className={`inline-block text-xs font-medium rounded-full px-2 py-0.5 ${SOURCE_BADGE[r.source]?.className || ''}`}>
+                    {SOURCE_BADGE[r.source]?.label || r.source}
+                  </span>
+                </div>
               )}
               <RecipeCard recipe={r} />
-              <div className="flex items-center gap-3 px-4 pb-3 text-sm text-primary-500">
-                {r.contributedByName && <span className="text-xs text-primary-400">{r.contributedByName}</span>}
+              <div className="flex items-center gap-3 px-4 pb-3 text-sm text-primary-500 border-t border-gray-100 pt-2">
+                {r.contributedByName && <span className="text-xs text-primary-400 truncate">by {r.contributedByName}</span>}
                 <button
-                  onClick={() => handleLike(r.id)}
+                  onClick={(e) => handleLike(e, r.id)}
                   className={`flex items-center gap-1 text-xs transition-colors ${r.isLiked ? 'text-red-500' : 'hover:text-red-400'}`}
                 >♥ {r.likeCount ?? 0}</button>
                 <button
-                  onClick={() => handleBookmark(r.id)}
+                  onClick={(e) => handleBookmark(e, r.id)}
                   className={`flex items-center gap-1 text-xs transition-colors ${r.isBookmarked ? 'text-yellow-500' : 'hover:text-yellow-400'}`}
                 >★ {r.bookmarkCount ?? 0}</button>
                 <button
-                  onClick={() => handleFork(r.id)}
+                  onClick={(e) => handleFork(e, r.id)}
                   className="flex items-center gap-1 text-xs hover:text-[#0071e3] transition-colors ml-auto"
-                >复刻</button>
+                >+ 复制</button>
               </div>
             </div>
           ))}
