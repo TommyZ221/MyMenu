@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { useAuthStore } from './stores/auth.store';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -16,6 +16,7 @@ import PantryPage from './pages/PantryPage';
 import IngredientsPage from './pages/IngredientsPage';
 import HomePage from './pages/HomePage';
 import BugReportsPage from './pages/BugReportsPage';
+const CommunityRecipesPage = lazy(() => import('./pages/CommunityRecipesPage'));
 import ChangePasswordPage from './pages/ChangePasswordPage';
 import OAuthCallbackPage from './pages/OAuthCallbackPage';
 
@@ -40,6 +41,7 @@ function App() {
         <Route path="/pantry" element={<ProtectedRoute><PantryPage /></ProtectedRoute>} />
         <Route path="/ingredients" element={<ProtectedRoute><IngredientsPage /></ProtectedRoute>} />
         <Route path="/bug-reports" element={<ProtectedRoute><BugReportsPage /></ProtectedRoute>} />
+        <Route path="/community" element={<ProtectedRoute><CommunityRecipesPage /></ProtectedRoute>} />
         <Route path="/change-password" element={<ProtectedRoute><ChangePasswordPage /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Route>
