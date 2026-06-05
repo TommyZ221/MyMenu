@@ -8,42 +8,62 @@ interface TodayMenuProps {
   shoppingItems: { ingredientId: string; name: string; category: string; totalQuantity: number; unit: string; fromRecipes: string[] }[];
 }
 
-function groupByMealType(items: MenuItem[]) {
+function dateLabel(date: string): string {
+  const dateOnly = date.substring(0, 10);
+  const d = new Date(dateOnly + 'T00:00:00');
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const diff = Math.round((d.getTime() - today.getTime()) / (24 * 60 * 60 * 1000));
+  if (diff === 0) return '今天';
+  if (diff === 1) return '明天';
+  if (diff === -1) return '昨天';
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+function groupItems(items: MenuItem[]) {
+  const hasMealType = items.some((i) => i.mealType);
   const groups: Record<string, MenuItem[]> = {};
+
   for (const item of items) {
-    const key = item.mealType || 'OTHER';
+    const key = hasMealType ? (item.mealType || 'OTHER') : item.date;
     if (!groups[key]) groups[key] = [];
     groups[key].push(item);
   }
-  return groups;
+  return { groups, hasMealType };
 }
 
-function mealTypeOrder(key: string): number {
-  if (key === 'BREAKFAST') return 1;
-  if (key === 'LUNCH') return 2;
-  if (key === 'DINNER') return 3;
-  return 99;
+function groupOrder(key: string, hasMealType: boolean): number {
+  if (hasMealType) {
+    if (key === 'BREAKFAST') return 1;
+    if (key === 'LUNCH') return 2;
+    if (key === 'DINNER') return 3;
+    return 99;
+  }
+  return new Date(key.substring(0, 10) + 'T00:00:00').getTime();
 }
 
-function mealTypeLabel(key: string): string {
-  if (key === 'BREAKFAST') return '早餐';
-  if (key === 'LUNCH') return '中饭';
-  if (key === 'DINNER') return '晚饭';
-  return '其他';
+function groupLabel(key: string, hasMealType: boolean): string {
+  if (hasMealType) {
+    if (key === 'BREAKFAST') return '早餐';
+    if (key === 'LUNCH') return '中饭';
+    if (key === 'DINNER') return '晚饭';
+    return '其他';
+  }
+  return dateLabel(key);
 }
 
 export default function TodayMenu({ menu, shoppingItems }: TodayMenuProps) {
-  const groups = groupByMealType(menu.items);
-  const sortedMeals = Object.entries(groups).sort(
-    ([a], [b]) => mealTypeOrder(a) - mealTypeOrder(b)
+  const { groups, hasMealType } = groupItems(menu.items);
+  const sortedGroups = Object.entries(groups).sort(
+    ([a], [b]) => groupOrder(a, hasMealType) - groupOrder(b, hasMealType)
   );
 
   return (
     <div className="w-full max-w-lg mx-auto mt-10 animate-fade-in">
-      {sortedMeals.map(([mealType, items]) => (
-        <div key={mealType} className="mb-6">
+      {sortedGroups.map(([groupKey, items]) => (
+        <div key={groupKey} className="mb-6">
           <h3 className="text-sm font-semibold text-primary-400 uppercase tracking-wide mb-3">
-            {mealTypeLabel(mealType)}
+            {groupLabel(groupKey, hasMealType)}
           </h3>
           <div className="space-y-2">
               {items

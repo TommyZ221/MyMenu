@@ -13,7 +13,7 @@ export class MenusService {
   async findAll(userId: string) {
     return this.prisma.menu.findMany({
       where: { userId },
-      orderBy: { startDate: 'desc' },
+      orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
       include: { _count: { select: { items: true } } },
     });
   }

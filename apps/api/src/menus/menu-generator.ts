@@ -119,9 +119,7 @@ export function generateMenu(input: GeneratorInput): GeneratorResult {
       if (candidates.length === 0) {
         candidates = recipes.filter(r => isEligible(r, rule) && !excludeSet.has(r.id));
         allowRepeat = true;
-        if (candidates.length > 0) {
-          warnings.push(`菜谱不足：第 ${dayIdx + 1} 天 ${rule.mealType ?? '该餐'} ${rule.type} 允许重复`);
-        } else {
+        if (candidates.length === 0) {
           warnings.push(`没有可用的 ${rule.type} 类型菜谱`);
         }
       }

@@ -186,7 +186,7 @@ export default function HomePage() {
           to={`/menus/${menu.id}`}
           className="mt-6 text-sm text-[#0071e3] hover:underline"
         >
-          查看完整周菜单 →
+          查看完整菜单 →
         </Link>
       )}
 
