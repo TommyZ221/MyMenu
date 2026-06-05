@@ -11,6 +11,21 @@ import { CurrentUser, CurrentUserPayload } from '../auth/decorators/current-user
 export class RecipesController {
   constructor(private readonly service: RecipesService) {}
 
+  @Get('community/bookmarked')
+  findBookmarked(@CurrentUser() user: CurrentUserPayload) {
+    return this.service.findBookmarked(user.id);
+  }
+
+  @Get('community')
+  findCommunity(@CurrentUser() user: CurrentUserPayload, @Query() filter: FilterRecipeDto) {
+    return this.service.findCommunity(user.id, filter);
+  }
+
+  @Post('community')
+  createCommunity(@CurrentUser() user: CurrentUserPayload, @Body() dto: CreateRecipeDto) {
+    return this.service.createCommunity(user.id, dto);
+  }
+
   @Get()
   findAll(@CurrentUser() user: CurrentUserPayload, @Query() filter: FilterRecipeDto) {
     return this.service.findAll(user.id, filter);
@@ -19,6 +34,21 @@ export class RecipesController {
   @Get(':id')
   findOne(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.service.findOne(user.id, id);
+  }
+
+  @Post(':id/fork')
+  fork(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.service.forkRecipe(user.id, id);
+  }
+
+  @Post(':id/like')
+  toggleLike(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.service.toggleLike(user.id, id);
+  }
+
+  @Post(':id/bookmark')
+  toggleBookmark(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.service.toggleBookmark(user.id, id);
   }
 
   @Post()
