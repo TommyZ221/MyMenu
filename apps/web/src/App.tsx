@@ -16,12 +16,15 @@ import PantryPage from './pages/PantryPage';
 import IngredientsPage from './pages/IngredientsPage';
 import HomePage from './pages/HomePage';
 import BugReportsPage from './pages/BugReportsPage';
+import ChangePasswordPage from './pages/ChangePasswordPage';
+import OAuthCallbackPage from './pages/OAuthCallbackPage';
 
 function App() {
   const init = useAuthStore((s) => s.init);
   useEffect(() => { init(); }, [init]);
   return (
     <Routes>
+      <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
       <Route element={<Layout />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
@@ -37,6 +40,7 @@ function App() {
         <Route path="/pantry" element={<ProtectedRoute><PantryPage /></ProtectedRoute>} />
         <Route path="/ingredients" element={<ProtectedRoute><IngredientsPage /></ProtectedRoute>} />
         <Route path="/bug-reports" element={<ProtectedRoute><BugReportsPage /></ProtectedRoute>} />
+        <Route path="/change-password" element={<ProtectedRoute><ChangePasswordPage /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

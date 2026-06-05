@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
 import { useUIStore } from '../stores/ui.store';
@@ -9,6 +9,7 @@ export default function Layout() {
   const location = useLocation();
   const { user, logout } = useAuthStore();
   const { toggleSideMenu, sideMenuOpen } = useUIStore();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const hideNav = ['/login', '/register'].includes(location.pathname);
   const pageTitles: Record<string, string> = {
@@ -49,15 +50,34 @@ export default function Layout() {
 
           <div className="flex items-center gap-2 text-sm">
             {user && (
-              <>
-                <span className="text-primary-400 hidden sm:inline">{user.username}</span>
+              <div className="relative">
                 <button
-                  onClick={() => { logout(); }}
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
                   className="text-primary-400 hover:text-primary-600 transition-colors px-2 py-1"
                 >
-                  退出
+                  {user.username} ▼
                 </button>
-              </>
+                {dropdownOpen && (
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
+                    <div className="absolute right-0 top-full mt-1 z-20 w-36 bg-white rounded-xl shadow-lg border border-primary-100 py-1">
+                      <Link
+                        to="/change-password"
+                        onClick={() => setDropdownOpen(false)}
+                        className="block px-4 py-2 text-sm text-primary-700 hover:bg-primary-50"
+                      >
+                        修改密码
+                      </Link>
+                      <button
+                        onClick={() => { logout(); setDropdownOpen(false); }}
+                        className="block w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50"
+                      >
+                        退出登录
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             )}
           </div>
         </div>

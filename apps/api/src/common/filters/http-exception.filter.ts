@@ -14,7 +14,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const payload = exception instanceof HttpException ? exception.getResponse() : { message: 'Internal server error' };
     const message = typeof payload === 'string' ? payload : (payload as { message?: string }).message || 'Error';
 
-    this.logger.error(`${request.method} ${request.url} -> ${status}: ${JSON.stringify(message)}`);
+    this.logger.error(`${request.method} ${request.url} -> ${status}: ${JSON.stringify(message)}`, exception instanceof Error ? exception.stack : '');
 
     response.status(status).json({
       statusCode: status,
