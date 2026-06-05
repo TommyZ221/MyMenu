@@ -23,6 +23,12 @@ export const MEAL_TYPE_ORDER: Record<MealType, number> = {
 export type DishType = 'MEAT' | 'SMALL_MEAT' | 'VEG' | 'SOUP' | 'COLD';
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
+export type Source = 'SYSTEM' | 'COMMUNITY' | 'USER';
+
+export const SOURCE_LABELS: Record<Source, string> = {
+  SYSTEM: '官方', COMMUNITY: '社区', USER: '个人',
+};
+
 export const DISH_TYPE_LABELS: Record<DishType, string> = {
   MEAT: '荤', SMALL_MEAT: '小荤', VEG: '素', SOUP: '汤', COLD: '凉菜',
 };
@@ -47,6 +53,15 @@ export interface Recipe {
   id: ID; name: string; dishType: DishType; cuisine: string | null;
   difficulty: Difficulty; durationMin: number; description: string | null;
   coverImage: string | null; createdAt: ISODateString; updatedAt: ISODateString;
+  source?: Source;
+  originalRecipeId?: string | null;
+  isDefault?: boolean;
+  contributedById?: string | null;
+  contributedByName?: string | null;
+  likeCount?: number;
+  bookmarkCount?: number;
+  isLiked?: boolean;
+  isBookmarked?: boolean;
   ingredients?: RecipeIngredient[]; steps?: Step[];
 }
 
