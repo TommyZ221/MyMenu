@@ -1,3 +1,5 @@
+import { CATEGORY_ORDER } from '@mymenu/shared-types';
+
 interface ShoppingListItem {
   ingredientId: string;
   name: string;
@@ -15,7 +17,11 @@ interface ShoppingListProps {
 export default function ShoppingList({ items, grouped = false }: ShoppingListProps) {
   if (items.length === 0) return <p className="text-sm text-primary-400">暂无采购清单</p>;
 
-  const sorted = [...items].sort((a, b) => a.category.localeCompare(b.category));
+  const sorted = [...items].sort((a, b) => {
+    const oa = CATEGORY_ORDER[a.category as keyof typeof CATEGORY_ORDER] ?? 99;
+    const ob = CATEGORY_ORDER[b.category as keyof typeof CATEGORY_ORDER] ?? 99;
+    return oa - ob;
+  });
 
   if (grouped) {
     const byCategory: Record<string, ShoppingListItem[]> = {};
