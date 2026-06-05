@@ -11,6 +11,10 @@ export default function RecipeDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [bookmarkCount, setBookmarkCount] = useState(0);
 
   useEffect(() => {
     if (!id) return;
@@ -21,6 +25,15 @@ export default function RecipeDetailPage() {
       .catch(e => setError(e.message || '加载失败'))
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (recipe) {
+      setIsLiked(recipe.isLiked ?? false);
+      setIsBookmarked(recipe.isBookmarked ?? false);
+      setLikeCount(recipe.likeCount ?? 0);
+      setBookmarkCount(recipe.bookmarkCount ?? 0);
+    }
+  }, [recipe]);
 
   async function onDelete() {
     if (!recipe || !id) return;
@@ -33,6 +46,26 @@ export default function RecipeDetailPage() {
       setError((e as Error).message || '删除失败');
       setDeleting(false);
     }
+  }
+
+  async function handleToggleLike() {
+    if (!id) return;
+    const { liked } = await recipesApi.toggleLike(id);
+    setIsLiked(liked);
+    setLikeCount(c => c + (liked ? 1 : -1));
+  }
+
+  async function handleToggleBookmark() {
+    if (!id) return;
+    const { bookmarked } = await recipesApi.toggleBookmark(id);
+    setIsBookmarked(bookmarked);
+    setBookmarkCount(c => c + (bookmarked ? 1 : -1));
+  }
+
+  async function handleFork() {
+    if (!id) return;
+    const forked = await recipesApi.fork(id);
+    navigate(`/recipes/${forked.id}`);
   }
 
   if (loading) return <div className="min-h-screen flex items-center justify-center text-gray-500">加载中...</div>;
@@ -49,15 +82,19 @@ export default function RecipeDetailPage() {
         <div className="flex items-center justify-between mb-4">
           <Link to="/recipes" className="text-sm text-primary-600 hover:underline">← 返回菜谱库</Link>
           <div className="flex gap-2">
-            <Link
-              to={`/recipes/${recipe.id}/edit`}
-              className="text-sm bg-white border border-primary-200 text-primary-700 px-3 py-1.5 rounded-md hover:bg-primary-50"
-            >编辑</Link>
-            <button
-              onClick={onDelete}
-              disabled={deleting}
-              className="text-sm bg-white border border-red-200 text-red-600 px-3 py-1.5 rounded-md hover:bg-red-50 disabled:opacity-50"
-            >{deleting ? '删除中...' : '删除'}</button>
+            {(!recipe.source || recipe.source === 'USER') && (
+              <>
+                <Link
+                  to={`/recipes/${recipe.id}/edit`}
+                  className="text-sm bg-white border border-primary-200 text-primary-700 px-3 py-1.5 rounded-md hover:bg-primary-50"
+                >编辑</Link>
+                <button
+                  onClick={onDelete}
+                  disabled={deleting}
+                  className="text-sm bg-white border border-red-200 text-red-600 px-3 py-1.5 rounded-md hover:bg-red-50 disabled:opacity-50"
+                >{deleting ? '删除中...' : '删除'}</button>
+              </>
+            )}
           </div>
         </div>
 
@@ -72,6 +109,36 @@ export default function RecipeDetailPage() {
             {recipe.cuisine && <span>🍜 {recipe.cuisine}</span>}
           </div>
           {recipe.description && <p className="text-gray-700 leading-relaxed">{recipe.description}</p>}
+
+          {/* community recipe actions */}
+          {recipe.source && recipe.source !== 'USER' && (
+            <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handleToggleLike}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm border transition-colors ${
+                    isLiked ? 'border-red-200 bg-red-50 text-red-600' : 'border-gray-200 text-gray-600 hover:border-red-200'
+                  }`}
+                >
+                  <span>{isLiked ? '❤️' : '🤍'}</span>
+                  <span>{likeCount}</span>
+                </button>
+                <button
+                  onClick={handleToggleBookmark}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm border transition-colors ${
+                    isBookmarked ? 'border-yellow-200 bg-yellow-50 text-yellow-600' : 'border-gray-200 text-gray-600 hover:border-yellow-200'
+                  }`}
+                >
+                  <span>{isBookmarked ? '🔖' : '🏷️'}</span>
+                  <span>{bookmarkCount}</span>
+                </button>
+                <button
+                  onClick={handleFork}
+                  className="ml-auto bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm px-5 py-2 rounded-full transition-colors"
+                >复制到我的菜谱</button>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
