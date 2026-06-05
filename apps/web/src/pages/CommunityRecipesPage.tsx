@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { recipesApi } from '../lib/recipes.api';
-import type { Recipe, DishType, Difficulty, CreateRecipeInput } from '@mymenu/shared-types';
+import type { Recipe, DishType, Difficulty } from '@mymenu/shared-types';
+import type { CreateRecipeInput } from '../lib/recipes.api';
 import { DISH_TYPE_LABELS, DIFFICULTY_LABELS } from '@mymenu/shared-types';
 import { RecipeCard } from '../components/RecipeCard';
 

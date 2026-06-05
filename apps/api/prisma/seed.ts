@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { seedDefaults, ensureAdminUser, seedOfficialRecipes } from '../src/seed/default-data';
+import { seedDefaults, ensureAdminUser } from '../src/seed/default-data';
 
 const prisma = new PrismaClient();
 
