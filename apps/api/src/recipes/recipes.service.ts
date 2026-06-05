@@ -52,14 +52,41 @@ export class RecipesService {
 
   async findOne(userId: string, id: string) {
     const recipe = await this.prisma.recipe.findFirst({
-      where: { id, userId },
+      where: {
+        id,
+        OR: [
+          { userId },
+          { source: { in: ['SYSTEM', 'COMMUNITY'] } },
+        ],
+      },
       include: {
         ingredients: { include: { ingredient: true }, orderBy: { order: 'asc' } },
         steps: { orderBy: { order: 'asc' } },
+        contributedBy: { select: { username: true } },
+        _count: { select: { likes: true, bookmarks: true } },
       },
     });
     if (!recipe) throw new NotFoundException(`Recipe ${id} not found`);
-    return flattenIngredients(recipe);
+
+    const [userLike, userBookmark] = await Promise.all([
+      this.prisma.recipeLike.findUnique({
+        where: { userId_recipeId: { userId, recipeId: id } },
+        select: { id: true },
+      }).then(Boolean),
+      this.prisma.recipeBookmark.findUnique({
+        where: { userId_recipeId: { userId, recipeId: id } },
+        select: { id: true },
+      }).then(Boolean),
+    ]);
+
+    return {
+      ...flattenIngredients(recipe as any),
+      contributedByName: (recipe as any).contributedBy?.username ?? null,
+      likeCount: (recipe as any)._count.likes,
+      bookmarkCount: (recipe as any)._count.bookmarks,
+      isLiked: userLike,
+      isBookmarked: userBookmark,
+    };
   }
 
   async create(userId: string, dto: CreateRecipeDto) {
@@ -95,8 +122,13 @@ export class RecipesService {
     return flattenIngredients(recipe);
   }
 
+  private async assertOwnership(userId: string, id: string) {
+    const recipe = await this.prisma.recipe.findFirst({ where: { id, userId }, select: { id: true } });
+    if (!recipe) throw new NotFoundException(`Recipe ${id} not found`);
+  }
+
   async update(userId: string, id: string, dto: UpdateRecipeDto) {
-    await this.findOne(userId, id);
+    await this.assertOwnership(userId, id);
     if (dto.ingredients) {
       await this.validateIngredients(dto.ingredients.map(i => i.ingredientId));
     }
@@ -137,7 +169,7 @@ export class RecipesService {
   }
 
   async remove(userId: string, id: string) {
-    await this.findOne(userId, id);
+    await this.assertOwnership(userId, id);
     await this.prisma.recipe.delete({ where: { id } });
   }
 
