@@ -264,6 +264,20 @@ export class RecipesService {
     return flattenIngredients(recipe);
   }
 
+  async shareToCommunity(userId: string, recipeId: string) {
+    const recipe = await this.prisma.recipe.findFirst({
+      where: { id: recipeId, userId, source: 'USER' },
+      select: { id: true },
+    });
+    if (!recipe) throw new NotFoundException(`Recipe ${recipeId} not found or already shared`);
+
+    await this.prisma.recipe.update({
+      where: { id: recipeId },
+      data: { source: 'COMMUNITY', contributedById: userId },
+    });
+    return { shared: true };
+  }
+
   async forkRecipe(userId: string, recipeId: string) {
     const original = await this.prisma.recipe.findFirst({
       where: { id: recipeId, source: { in: ['SYSTEM', 'COMMUNITY'] } },

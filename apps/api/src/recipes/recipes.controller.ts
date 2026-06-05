@@ -41,6 +41,11 @@ export class RecipesController {
     return this.service.forkRecipe(user.id, id);
   }
 
+  @Post(':id/share-to-community')
+  shareToCommunity(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.service.shareToCommunity(user.id, id);
+  }
+
   @Post(':id/like')
   toggleLike(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.service.toggleLike(user.id, id);

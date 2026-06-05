@@ -75,4 +75,5 @@ export const recipesApi = {
   toggleLike: (id: string) => api.post<{ liked: boolean }>(`/recipes/${id}/like`),
   toggleBookmark: (id: string) => api.post<{ bookmarked: boolean }>(`/recipes/${id}/bookmark`),
   listBookmarked: () => api.get<Recipe[]>('/recipes/community/bookmarked'),
+  shareToCommunity: (id: string) => api.post<{ shared: boolean }>(`/recipes/${id}/share-to-community`),
 };

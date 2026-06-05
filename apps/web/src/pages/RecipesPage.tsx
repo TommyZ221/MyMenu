@@ -94,7 +94,20 @@ export default function RecipesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {recipes.map(r => <RecipeCard key={r.id} recipe={r} />)}
+          {recipes.map(r => (
+            <div key={r.id} className="relative group">
+              <RecipeCard recipe={r} />
+              <button
+                onClick={() => {
+                  recipesApi.shareToCommunity(r.id).then(() => {
+                    setRecipes(prev => prev.filter(x => x.id !== r.id));
+                    setTotal(t => t - 1);
+                  }).catch(e => setError(e.message || '分享失败'));
+                }}
+                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-xs bg-green-500 text-white px-2 py-1 rounded-full hover:bg-green-600"
+              >分享到社区</button>
+            </div>
+          ))}
         </div>
       )}
     </div>

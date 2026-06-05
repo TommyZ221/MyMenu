@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { recipesApi } from '../lib/recipes.api';
 import type { Recipe, DishType, Difficulty } from '@mymenu/shared-types';
-import type { CreateRecipeInput } from '../lib/recipes.api';
 import { DISH_TYPE_LABELS, DIFFICULTY_LABELS } from '@mymenu/shared-types';
 import { RecipeCard } from '../components/RecipeCard';
 
@@ -35,9 +34,7 @@ export default function CommunityRecipesPage() {
   const [dishType, setDishType] = useState<DishType | ''>('');
   const [difficulty, setDifficulty] = useState<Difficulty | ''>('');
 
-  const [showUpload, setShowUpload] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+
 
   useEffect(() => {
     if (searchTimer.current) clearTimeout(searchTimer.current);
@@ -111,26 +108,10 @@ export default function CommunityRecipesPage() {
     }).catch(() => {});
   }
 
-  function handleUpload(data: CreateRecipeInput) {
-    setUploading(true);
-    setUploadError(null);
-    recipesApi.createCommunity(data)
-      .then(() => {
-        setShowUpload(false);
-        setActiveTab('community');
-      })
-      .catch(e => setUploadError(e.message || '发布失败'))
-      .finally(() => setUploading(false));
-  }
-
   return (
     <div className="px-4 py-6 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-primary-800">社区菜谱 ({total})</h1>
-        <button
-          onClick={() => setShowUpload(true)}
-          className="bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors"
-        >分享菜谱</button>
       </div>
 
       <div className="flex gap-1 mb-4 border-b border-gray-200">
@@ -216,107 +197,6 @@ export default function CommunityRecipesPage() {
         </div>
       )}
 
-      {showUpload && (
-        <UploadDialog
-          onClose={() => { setShowUpload(false); setUploadError(null); }}
-          onSubmit={handleUpload}
-          uploading={uploading}
-          error={uploadError}
-        />
-      )}
-    </div>
-  );
-}
-
-function UploadDialog({
-  onClose, onSubmit, uploading, error,
-}: {
-  onClose: () => void;
-  onSubmit: (data: CreateRecipeInput) => void;
-  uploading: boolean;
-  error: string | null;
-}) {
-  const [name, setName] = useState('');
-  const [dishType, setDishType] = useState<DishType>('MEAT');
-  const [difficulty, setDifficulty] = useState<Difficulty>('EASY');
-  const [durationMin, setDurationMin] = useState(30);
-  const [description, setDescription] = useState('');
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return;
-    onSubmit({
-      name: name.trim(),
-      dishType,
-      difficulty,
-      durationMin,
-      description: description.trim() || undefined,
-      ingredients: [],
-      steps: [],
-    });
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="bg-white rounded-2xl p-6 w-full max-w-lg mx-4 shadow-xl" onClick={e => e.stopPropagation()}>
-        <h2 className="text-lg font-bold text-primary-800 mb-4">分享菜谱到社区</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="text"
-            placeholder="菜谱名称 *"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            required
-            className="w-full bg-primary-50 rounded-xl px-4 py-3 text-sm text-primary-800 placeholder-primary-400 outline-none focus:ring-2 focus:ring-[#0071e3]/30"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <select
-              value={dishType}
-              onChange={e => setDishType(e.target.value as DishType)}
-              className="bg-primary-50 rounded-xl px-4 py-3 text-sm text-primary-700 outline-none focus:ring-2 focus:ring-[#0071e3]/30"
-            >
-              {DISH_TYPES.map(t => <option key={t} value={t}>{DISH_TYPE_LABELS[t]}</option>)}
-            </select>
-            <select
-              value={difficulty}
-              onChange={e => setDifficulty(e.target.value as Difficulty)}
-              className="bg-primary-50 rounded-xl px-4 py-3 text-sm text-primary-700 outline-none focus:ring-2 focus:ring-[#0071e3]/30"
-            >
-              {DIFFICULTIES.map(d => <option key={d} value={d}>{DIFFICULTY_LABELS[d]}</option>)}
-            </select>
-          </div>
-          <input
-            type="number"
-            placeholder="烹饪时长 (分钟)"
-            value={durationMin}
-            onChange={e => setDurationMin(Number(e.target.value))}
-            min={1}
-            className="w-full bg-primary-50 rounded-xl px-4 py-3 text-sm text-primary-800 placeholder-primary-400 outline-none focus:ring-2 focus:ring-[#0071e3]/30"
-          />
-          <textarea
-            placeholder="菜谱描述 (可选)"
-            value={description}
-            onChange={e => setDescription(e.target.value)}
-            rows={3}
-            className="w-full bg-primary-50 rounded-xl px-4 py-3 text-sm text-primary-800 placeholder-primary-400 outline-none focus:ring-2 focus:ring-[#0071e3]/30 resize-none"
-          />
-          {error && <div className="bg-red-50 text-red-600 rounded-xl p-3 text-sm">{error}</div>}
-          <div className="flex gap-3 justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={uploading}
-              className="px-5 py-2.5 text-sm text-primary-600 hover:text-primary-800 transition-colors"
-            >取消</button>
-            <button
-              type="submit"
-              disabled={uploading || !name.trim()}
-              className="bg-[#0071e3] hover:bg-[#0077ed] disabled:opacity-50 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors"
-            >{uploading ? '发布中...' : '发布'}
-            </button>
-          </div>
-        </form>
-      </div>
     </div>
   );
 }
