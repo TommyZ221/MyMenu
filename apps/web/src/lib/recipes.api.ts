@@ -62,4 +62,17 @@ export const recipesApi = {
   create: (data: CreateRecipeInput) => api.post<Recipe>('/recipes', data),
   update: (id: string, data: UpdateRecipeInput) => api.patch<Recipe>(`/recipes/${id}`, data),
   remove: (id: string) => api.delete<void>(`/recipes/${id}`),
+  listCommunity: (filter: FilterRecipeInput = {}) => {
+    const search = new URLSearchParams();
+    Object.entries(filter).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') search.set(k, String(v));
+    });
+    const qs = search.toString();
+    return api.get<PaginatedRecipes>(`/recipes/community${qs ? `?${qs}` : ''}`);
+  },
+  createCommunity: (data: CreateRecipeInput) => api.post<Recipe>('/recipes/community', data),
+  fork: (id: string) => api.post<Recipe>(`/recipes/${id}/fork`),
+  toggleLike: (id: string) => api.post<{ liked: boolean }>(`/recipes/${id}/like`),
+  toggleBookmark: (id: string) => api.post<{ bookmarked: boolean }>(`/recipes/${id}/bookmark`),
+  listBookmarked: () => api.get<Recipe[]>('/recipes/community/bookmarked'),
 };
