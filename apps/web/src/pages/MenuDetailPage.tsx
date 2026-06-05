@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Menu, ShoppingList, DishType } from '@mymenu/shared-types';
-import { DISH_TYPE_LABELS, MEAL_TYPE_ORDER } from '@mymenu/shared-types';
+import { CATEGORY_ORDER, DISH_TYPE_LABELS, MEAL_TYPE_ORDER } from '@mymenu/shared-types';
 import { menusApi } from '../lib/menus.api';
 
 function fmtDate(s: string): string {
@@ -169,7 +169,13 @@ export default function MenuDetailPage() {
                   if (!byCategory[item.category]) byCategory[item.category] = [];
                   byCategory[item.category].push(item);
                 }
-                return Object.entries(byCategory).map(([cat, catItems]) => (
+                return Object.entries(byCategory)
+                  .sort(([a], [b]) => {
+                    const oa = CATEGORY_ORDER[a as keyof typeof CATEGORY_ORDER] ?? 99;
+                    const ob = CATEGORY_ORDER[b as keyof typeof CATEGORY_ORDER] ?? 99;
+                    return oa - ob;
+                  })
+                  .map(([cat, catItems]) => (
                   <div key={cat}>
                     <h3 className="text-xs font-semibold text-primary-400 uppercase tracking-wide mb-2">{cat}</h3>
                     <div className="space-y-1">
